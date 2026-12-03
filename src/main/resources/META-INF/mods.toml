@@ -1,0 +1,21 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+[[mods]]
+modId="coconutbackpack"
+version="1.0.0"
+displayName="Coconut Backpack"
+authors="OpenAI"
+description='''Adds a Coconut Backpack chestplate that deploys at critical health, grants five seconds of invulnerability, and plays note-block sounds.'''
+[[dependencies.coconutbackpack]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+[[dependencies.coconutbackpack]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"
