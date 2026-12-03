@@ -24,7 +24,8 @@ import net.minecraftforge.fml.common.Mod;
 public final class DarkScytheEvents {
     public static final int FLAME_TICKS = 120;
     private static final int BURN_SECONDS = 5;
-    private static final double SPEED = 0.1;
+    private static final double SPEED = 0.2;
+    private static final int TRAVEL_TICKS = 60; // same 12-block reach, twice as fast
     private static final Map<UUID, FlameBurst> FLAMES = new HashMap<>();
 
     private record FlameBurst(ResourceKey<Level> dimension, Vec3 origin, Vec3[] directions, long start) {}
@@ -49,14 +50,14 @@ public final class DarkScytheEvents {
         if (burst == null) return;
         ServerLevel level = player.serverLevel();
         long age = level.getGameTime() - burst.start();
-        if (!burst.dimension().equals(level.dimension()) || !player.isAlive() || age >= FLAME_TICKS) {
+        if (!burst.dimension().equals(level.dimension()) || !player.isAlive() || age > TRAVEL_TICKS) {
             FLAMES.remove(player.getUUID());
             return;
         }
         for (Vec3 direction : burst.directions()) {
             Vec3 pos = burst.origin().add(direction.scale(SPEED * age));
             Vec3 previous = burst.origin().add(direction.scale(SPEED * Math.max(0, age - 1)));
-            if (age % 2 == 0) {
+            if (age % 1 == 0) {
                 level.sendParticles(ParticleTypes.FLAME, pos.x, pos.y, pos.z, 7, 0.19, 0.25, 0.19, 0.02);
                 level.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y + 0.25, pos.z, 2, 0.12, 0.12, 0.12, 0.01);
             }

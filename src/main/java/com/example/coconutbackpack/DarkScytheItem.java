@@ -44,7 +44,7 @@ public final class DarkScytheItem extends SwordItem {
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.literal("+200% damage to burning targets").withStyle(ChatFormatting.RED));
-        tooltip.add(Component.literal("Right-click: launch three outward flames (6s)").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Right-click: launch three outward flames (3s)").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Ignites living targets on contact; cooldown: 6s").withStyle(ChatFormatting.GRAY));
     }
 }
