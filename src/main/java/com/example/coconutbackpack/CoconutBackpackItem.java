@@ -15,6 +15,12 @@ public class CoconutBackpackItem extends ArmorItem {
     }
 
     @Override
+    public String getArmorTexture(ItemStack stack, net.minecraft.world.entity.Entity entity,
+            EquipmentSlot slot, String type) {
+        return "coconutbackpack:textures/models/armor/coconut_layer_1.png";
+    }
+
+    @Override
     public void initializeClient(Consumer<IClientItemExtensions> consumer) {
         consumer.accept(new IClientItemExtensions() {
             private HumanoidModel<LivingEntity> backpackModel;
