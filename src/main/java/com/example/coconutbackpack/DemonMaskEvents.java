@@ -20,6 +20,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingDamageEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.event.entity.player.AttackEntityEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraft.world.item.SwordItem;
+import net.minecraft.world.item.AxeItem;
+import net.minecraft.world.item.TridentItem;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
@@ -44,19 +50,44 @@ public final class DemonMaskEvents {
         int cooldownTicks;
         boolean queued;
         boolean casting;
+        int chargedTarget = -1;
+        int chargedTick = -1;
     }
 
     private static boolean wears(Player player) {
         return player.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DEMON_MASK.get());
     }
 
-    @SubscribeEvent
+    // AttackEntityEvent runs before vanilla consumes the melee attack charge.
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onAttack(AttackEntityEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player) || !wears(player)) return;
+        State state = STATES.computeIfAbsent(player.getUUID(), ignored -> new State());
+        state.chargedTarget = -1;
+        state.chargedTick = -1;
+        var item = player.getMainHandItem().getItem();
+        if (event.getTarget() instanceof Enemy && (item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem)
+                && player.getAttackStrengthScale(0.5F) >= 1.0F) {
+            state.chargedTarget = event.getTarget().getId();
+            state.chargedTick = player.tickCount;
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onDamage(LivingDamageEvent event) {
         if (event.getEntity().level().isClientSide || event.getAmount() <= 0.0F) return;
         if (event.getSource().getEntity() instanceof ServerPlayer player && wears(player)) {
             State state = STATES.computeIfAbsent(player.getUUID(), ignored -> new State());
             event.setAmount(event.getAmount() * 1.25F);
-            if (!state.casting && !state.queued && state.animation < 0 && state.cooldownTicks <= 0
+            boolean charged = state.chargedTarget == event.getEntity().getId()
+                    && state.chargedTick == player.tickCount
+                    && event.getSource().getDirectEntity() == player
+                    && event.getSource().is(DamageTypes.PLAYER_ATTACK);
+            if (charged) {
+                state.chargedTarget = -1;
+                state.chargedTick = -1;
+            }
+            if (charged && !state.casting && !state.queued && state.animation < 0 && state.cooldownTicks <= 0
                     && event.getEntity() instanceof Enemy) {
                 if (++state.hits >= HITS) {
                     state.hits = 0;
