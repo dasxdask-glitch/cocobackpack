@@ -11,6 +11,8 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Enemy;
@@ -29,6 +31,7 @@ public final class DemonMaskEvents {
     private static final double IGNITION_RADIUS = 10.0;
     private static final int ABILITY_TICKS = 160; // 8 seconds
     private static final int BURN_SECONDS = 8;
+    private static final int COOLDOWN_TICKS = 300; // 15 seconds after Fire X ends
     private static final SoundEvent[] SOUNDS = {
         SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT,
         SoundEvents.BLAZE_SHOOT, SoundEvents.BLAZE_SHOOT, SoundEvents.BLAZE_AMBIENT
@@ -38,6 +41,7 @@ public final class DemonMaskEvents {
     private static class State {
         int hits;
         int animation = -1;
+        int cooldownTicks;
         boolean queued;
         boolean casting;
     }
@@ -52,7 +56,8 @@ public final class DemonMaskEvents {
         if (event.getSource().getEntity() instanceof ServerPlayer player && wears(player)) {
             State state = STATES.computeIfAbsent(player.getUUID(), ignored -> new State());
             event.setAmount(event.getAmount() * 1.25F);
-            if (!state.casting && !state.queued && event.getEntity() instanceof Enemy) {
+            if (!state.casting && !state.queued && state.animation < 0 && state.cooldownTicks <= 0
+                    && event.getEntity() instanceof Enemy) {
                 if (++state.hits >= HITS) {
                     state.hits = 0;
                     state.queued = true;
@@ -68,12 +73,30 @@ public final class DemonMaskEvents {
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        State state = STATES.get(player.getUUID());
         if (!wears(player) || !player.isAlive()) {
-            STATES.remove(player.getUUID());
+            if (state != null) {
+                state.hits = 0;
+                state.queued = false;
+                state.animation = -1;
+                if (state.cooldownTicks > 0) state.cooldownTicks--;
+                else STATES.remove(player.getUUID());
+            }
             return;
         }
         ServerLevel level = player.serverLevel();
-        State state = STATES.computeIfAbsent(player.getUUID(), ignored -> new State());
+        if (state == null) {
+            state = new State();
+            STATES.put(player.getUUID(), state);
+        }
+        if (state.animation < 0 && state.cooldownTicks > 0) {
+            state.cooldownTicks--;
+            if (state.cooldownTicks % 20 == 0) {
+                player.displayClientMessage(Component.literal(state.cooldownTicks == 0
+                        ? "Demon Mask: ready (0/25 hits)"
+                        : "Demon Mask cooldown: " + (state.cooldownTicks / 20) + "s"), true);
+            }
+        }
         if (player.tickCount % 3 == 0) {
             double yaw = Math.toRadians(player.getYHeadRot());
             double x = Math.cos(yaw) * 0.33;
@@ -85,6 +108,7 @@ public final class DemonMaskEvents {
         if (state.queued) {
             state.queued = false;
             state.animation = 0;
+            state.cooldownTicks = COOLDOWN_TICKS;
             state.casting = true;
             try {
                 for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class,
@@ -92,6 +116,7 @@ public final class DemonMaskEvents {
                         entity -> entity instanceof Enemy && entity.isAlive())) {
                     if (nearby.distanceToSqr(player) <= IGNITION_RADIUS * IGNITION_RADIUS) {
                         nearby.setSecondsOnFire(BURN_SECONDS);
+                        nearby.addEffect(new MobEffectInstance(MobEffects.WITHER, ABILITY_TICKS, 1), player);
                     }
                 }
                 for (LivingEntity mob : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),

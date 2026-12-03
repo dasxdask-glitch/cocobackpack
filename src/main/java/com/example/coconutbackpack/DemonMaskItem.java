@@ -44,7 +44,8 @@ public class DemonMaskItem extends ArmorItem {
         tooltip.add(Component.literal("Owned pets: +100% damage").withStyle(ChatFormatting.RED));
         tooltip.add(Component.literal("Player: +25% damage").withStyle(ChatFormatting.RED));
         tooltip.add(Component.literal("Fire X: every 25 monster hits (8 seconds)").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Ignites monsters within 10 blocks").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Ignites and applies Wither II to monsters within 10 blocks").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Cooldown: 15 seconds after Fire X").withStyle(ChatFormatting.GRAY));
     }
 
     @Override
