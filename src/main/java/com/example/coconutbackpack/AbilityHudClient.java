@@ -34,12 +34,16 @@ public final class AbilityHudClient {
         if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
         GuiGraphics g = event.getGuiGraphics();
         int right = event.getWindow().getGuiScaledWidth() - 8;
-        int y = Math.max(45, event.getWindow().getGuiScaledHeight() / 2 - 46);
         boolean coconut = mc.player.getItemBySlot(EquipmentSlot.CHEST).is(CoconutBackpackMod.COCONUT_BACKPACK.get());
         boolean demon = mc.player.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DEMON_MASK.get());
         boolean scythe = mc.player.getInventory().contains(new ItemStack(CoconutBackpackMod.DARK_SCYTHE.get()))
                 || mc.player.getMainHandItem().is(CoconutBackpackMod.DARK_SCYTHE.get())
                 || mc.player.getOffhandItem().is(CoconutBackpackMod.DARK_SCYTHE.get());
+
+        int rows = (coconut || status.coconutCooldown() > 0 ? 1 : 0)
+                + (demon || status.demonCooldown() > 0 ? 1 : 0)
+                + (scythe || status.scytheCooldown() > 0 ? 1 : 0);
+        int y = Math.max(8, event.getWindow().getGuiScaledHeight() - 8 - (rows * 30 - 4));
 
         if (coconut || status.coconutCooldown() > 0) {
             String detail = status.coconutActive() > 0 ? "Active: " + seconds(status.coconutActive())
