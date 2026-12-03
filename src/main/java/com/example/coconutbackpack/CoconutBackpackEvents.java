@@ -37,8 +37,8 @@ public class CoconutBackpackEvents {
         if (state.activeTicks > 0) {
             state.activeTicks--;
             state.elapsed++;
-            if (state.elapsed == 6) playNote(player, SoundEvents.NOTE_BLOCK_CHIME, 1.15F);
-            if (state.elapsed == 12) playNote(player, SoundEvents.NOTE_BLOCK_PLING, 1.35F);
+            if (state.elapsed == 6) playNote(player, SoundEvents.NOTE_BLOCK_CHIME.value(), 1.15F);
+            if (state.elapsed == 12) playNote(player, SoundEvents.NOTE_BLOCK_PLING.value(), 1.35F);
         }
 
         if (player instanceof ServerPlayer && state.activeTicks <= 0 && state.cooldownTicks <= 0
@@ -48,7 +48,7 @@ public class CoconutBackpackEvents {
             state.activeTicks = INVULNERABILITY_TICKS;
             state.cooldownTicks = COOLDOWN_TICKS;
             state.elapsed = 0;
-            playNote(player, SoundEvents.NOTE_BLOCK_BELL, 0.9F);
+            playNote(player, SoundEvents.NOTE_BLOCK_BELL.value(), 0.9F);
         }
 
         if (state.activeTicks == 0 && state.cooldownTicks == 0) STATES.remove(id, state);
