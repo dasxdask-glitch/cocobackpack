@@ -54,6 +54,9 @@ public class CoconutBackpackMod {
             () -> new DemonMaskItem(DEMON_MATERIAL, ArmorItem.Type.HELMET,
                     new Item.Properties().stacksTo(1).fireResistant()));
 
+    public static final RegistryObject<Item> DARK_SCYTHE = ITEMS.register("dark_scythe",
+            () -> new DarkScytheItem(new Item.Properties().stacksTo(1).fireResistant()));
+
     public CoconutBackpackMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
@@ -64,6 +67,7 @@ public class CoconutBackpackMod {
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(COCONUT_BACKPACK);
             event.accept(DEMON_MASK);
+            event.accept(DARK_SCYTHE);
         }
     }
 }
