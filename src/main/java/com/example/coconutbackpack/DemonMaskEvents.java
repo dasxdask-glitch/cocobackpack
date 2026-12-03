@@ -26,6 +26,9 @@ public final class DemonMaskEvents {
     private static final Map<UUID, State> STATES = new HashMap<>();
     private static final int HITS = 25;
     private static final double RADIUS = 3.0;
+    private static final double IGNITION_RADIUS = 10.0;
+    private static final int ABILITY_TICKS = 160; // 8 seconds
+    private static final int BURN_SECONDS = 8;
     private static final SoundEvent[] SOUNDS = {
         SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT,
         SoundEvents.BLAZE_SHOOT, SoundEvents.BLAZE_SHOOT, SoundEvents.BLAZE_AMBIENT
@@ -49,7 +52,7 @@ public final class DemonMaskEvents {
         if (event.getSource().getEntity() instanceof ServerPlayer player && wears(player)) {
             State state = STATES.computeIfAbsent(player.getUUID(), ignored -> new State());
             event.setAmount(event.getAmount() * 1.25F);
-            if (!state.casting && event.getEntity() instanceof Enemy) {
+            if (!state.casting && !state.queued && event.getEntity() instanceof Enemy) {
                 if (++state.hits >= HITS) {
                     state.hits = 0;
                     state.queued = true;
@@ -58,7 +61,7 @@ public final class DemonMaskEvents {
             }
         } else if (event.getSource().getEntity() instanceof TamableAnimal pet && pet.isTame()
                 && pet.getOwner() instanceof ServerPlayer owner && wears(owner)) {
-            event.setAmount(event.getAmount() * 2.5F);
+            event.setAmount(event.getAmount() * 2.0F);
         }
     }
 
@@ -84,13 +87,20 @@ public final class DemonMaskEvents {
             state.animation = 0;
             state.casting = true;
             try {
+                for (LivingEntity nearby : level.getEntitiesOfClass(LivingEntity.class,
+                        player.getBoundingBox().inflate(IGNITION_RADIUS),
+                        entity -> entity instanceof Enemy && entity.isAlive())) {
+                    if (nearby.distanceToSqr(player) <= IGNITION_RADIUS * IGNITION_RADIUS) {
+                        nearby.setSecondsOnFire(BURN_SECONDS);
+                    }
+                }
                 for (LivingEntity mob : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
                         entity -> entity instanceof Enemy && entity.isAlive())) {
                     double dx = mob.getX() - player.getX();
                     double dz = mob.getZ() - player.getZ();
                     if (dx * dx + dz * dz <= RADIUS * RADIUS && Math.abs(Math.abs(dx) - Math.abs(dz)) <= 0.9) {
                         mob.hurt(player.damageSources().playerAttack(player), 6.0F);
-                        mob.setSecondsOnFire(4);
+                        mob.setSecondsOnFire(BURN_SECONDS);
                     }
                 }
             } finally {
@@ -101,7 +111,7 @@ public final class DemonMaskEvents {
         if (state.animation >= 0) {
             int tick = state.animation++;
             for (int i = 0; i < BEATS.length; i++) {
-                if (tick == BEATS[i]) level.playSound(null, player.blockPosition(), SOUNDS[i], SoundSource.PLAYERS, 0.8F, 0.9F + i * 0.08F);
+                if (tick % 40 == BEATS[i]) level.playSound(null, player.blockPosition(), SOUNDS[i], SoundSource.PLAYERS, 0.8F, 0.9F + i * 0.08F);
             }
             if (tick % 2 == 0) {
                 for (int step = -10; step <= 10; step++) {
@@ -110,7 +120,7 @@ public final class DemonMaskEvents {
                     level.sendParticles(ParticleTypes.FLAME, player.getX()+d, player.getY()+0.2, player.getZ()-d, 2, 0.07, 0.08, 0.07, 0.015);
                 }
             }
-            if (state.animation >= 26) state.animation = -1;
+            if (state.animation >= ABILITY_TICKS) state.animation = -1;
         }
     }
 

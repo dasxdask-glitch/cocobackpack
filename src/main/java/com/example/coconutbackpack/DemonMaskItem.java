@@ -41,9 +41,10 @@ public class DemonMaskItem extends ArmorItem {
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.literal("Built-in Fire Protection III").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Owned pets: +150% damage").withStyle(ChatFormatting.RED));
+        tooltip.add(Component.literal("Owned pets: +100% damage").withStyle(ChatFormatting.RED));
         tooltip.add(Component.literal("Player: +25% damage").withStyle(ChatFormatting.RED));
-        tooltip.add(Component.literal("Fire X: every 25 monster hits").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Fire X: every 25 monster hits (8 seconds)").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Ignites monsters within 10 blocks").withStyle(ChatFormatting.GOLD));
     }
 
     @Override
