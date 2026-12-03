@@ -60,6 +60,7 @@ public class CoconutBackpackMod {
     public CoconutBackpackMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
+        AbilityHudNetwork.register();
         modBus.addListener(this::addCreative);
     }
 

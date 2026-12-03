@@ -17,9 +17,9 @@ import net.minecraft.world.level.Level;
 
 public final class DarkScytheItem extends SwordItem {
     public DarkScytheItem(Properties properties) {
-        // Base player attack 1 + diamond tier 3 + sword bonus 3 = 7.
+        // Base player attack 1 + diamond tier 3 + bonus 0 = 4 (golden sword damage).
         // Base player attack speed 4 - 2.6 = 1.4.
-        super(Tiers.DIAMOND, 3, -2.6F, properties);
+        super(Tiers.DIAMOND, 0, -2.6F, properties);
     }
 
     @Override

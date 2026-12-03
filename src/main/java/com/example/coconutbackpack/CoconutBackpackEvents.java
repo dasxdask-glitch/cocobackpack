@@ -67,15 +67,7 @@ public class CoconutBackpackEvents {
                 state.cooldownTicks = COOLDOWN_TICKS;
                 state.elapsed = 0;
                 playNote(player, ABILITY_NOTES[0], 0.9F);
-                player.displayClientMessage(Component.literal("Coconut Backpack cooldown: 30s"), true);
             }
-        }
-
-        // Show the remaining cooldown in the action bar once per second.
-        if (wearingBackpack && state.cooldownTicks > 0 && state.cooldownTicks % 20 == 0) {
-            int secondsLeft = (state.cooldownTicks + 19) / 20;
-            player.displayClientMessage(
-                    Component.literal("Coconut Backpack cooldown: " + secondsLeft + "s"), true);
         }
 
         if (state.activeTicks == 0 && state.cooldownTicks == 0 && !state.pendingActivation) {
@@ -110,6 +102,16 @@ public class CoconutBackpackEvents {
             PlayerState state = STATES.get(player.getUUID());
             if (state != null && state.activeTicks > 0) event.setCanceled(true);
         }
+    }
+
+    public static int cooldown(Player player) {
+        PlayerState state = STATES.get(player.getUUID());
+        return state == null ? 0 : state.cooldownTicks;
+    }
+
+    public static int active(Player player) {
+        PlayerState state = STATES.get(player.getUUID());
+        return state == null ? 0 : state.activeTicks;
     }
 
     private static void playNote(Player player, SoundEvent sound, float pitch) {

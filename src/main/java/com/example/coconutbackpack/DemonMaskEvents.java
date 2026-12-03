@@ -62,7 +62,6 @@ public final class DemonMaskEvents {
                     state.hits = 0;
                     state.queued = true;
                 }
-                player.displayClientMessage(Component.literal("Demon Mask: " + (state.queued ? HITS : state.hits) + "/" + HITS + " hits"), true);
             }
         } else if (event.getSource().getEntity() instanceof TamableAnimal pet && pet.isTame()
                 && pet.getOwner() instanceof ServerPlayer owner && wears(owner)) {
@@ -91,11 +90,6 @@ public final class DemonMaskEvents {
         }
         if (state.animation < 0 && state.cooldownTicks > 0) {
             state.cooldownTicks--;
-            if (state.cooldownTicks % 20 == 0) {
-                player.displayClientMessage(Component.literal(state.cooldownTicks == 0
-                        ? "Demon Mask: ready (0/25 hits)"
-                        : "Demon Mask cooldown: " + (state.cooldownTicks / 20) + "s"), true);
-            }
         }
         if (player.tickCount % 3 == 0) {
             double yaw = Math.toRadians(player.getYHeadRot());
@@ -131,7 +125,6 @@ public final class DemonMaskEvents {
             } finally {
                 state.casting = false;
             }
-            player.displayClientMessage(Component.literal("Demon Mask: FIRE X!"), true);
         }
         if (state.animation >= 0) {
             int tick = state.animation++;
@@ -147,6 +140,21 @@ public final class DemonMaskEvents {
             }
             if (state.animation >= ABILITY_TICKS) state.animation = -1;
         }
+    }
+
+    public static int cooldown(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state == null ? 0 : state.cooldownTicks;
+    }
+
+    public static int active(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state == null || state.animation < 0 ? 0 : Math.max(0, ABILITY_TICKS - state.animation);
+    }
+
+    public static int hits(Player player) {
+        State state = STATES.get(player.getUUID());
+        return state == null ? 0 : state.queued ? HITS : state.hits;
     }
 
     @SubscribeEvent

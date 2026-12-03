@@ -1,0 +1,70 @@
+package com.example.coconutbackpack;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.Font;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID, value = Dist.CLIENT)
+public final class AbilityHudClient {
+    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0);
+
+    public static void update(AbilityHudNetwork.Status next) {
+        status = next;
+    }
+
+    @SubscribeEvent
+    public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+        status = new AbilityHudNetwork.Status(0,0,0,0,0,0);
+    }
+
+    private static String seconds(int ticks) {
+        return ((ticks + 19) / 20) + "s";
+    }
+
+    @SubscribeEvent
+    public static void render(RenderGuiEvent.Post event) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || mc.options.hideGui || mc.player.isSpectator()) return;
+        GuiGraphics g = event.getGuiGraphics();
+        int right = event.getWindow().getGuiScaledWidth() - 8;
+        int y = Math.max(45, event.getWindow().getGuiScaledHeight() / 2 - 46);
+        boolean coconut = mc.player.getItemBySlot(EquipmentSlot.CHEST).is(CoconutBackpackMod.COCONUT_BACKPACK.get());
+        boolean demon = mc.player.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DEMON_MASK.get());
+        boolean scythe = mc.player.getInventory().contains(new ItemStack(CoconutBackpackMod.DARK_SCYTHE.get()))
+                || mc.player.getMainHandItem().is(CoconutBackpackMod.DARK_SCYTHE.get())
+                || mc.player.getOffhandItem().is(CoconutBackpackMod.DARK_SCYTHE.get());
+
+        if (coconut || status.coconutCooldown() > 0) {
+            String detail = status.coconutActive() > 0 ? "Active: " + seconds(status.coconutActive())
+                    : status.coconutCooldown() > 0 ? "Cooldown: " + seconds(status.coconutCooldown()) : "Ready";
+            draw(g, mc.font, right, y, "Coconut Backpack", detail, 0xD5A36A);
+            y += 30;
+        }
+        if (demon || status.demonCooldown() > 0) {
+            String detail = status.demonActive() > 0 ? "Fire X: " + seconds(status.demonActive())
+                    : status.demonCooldown() > 0 ? "Cooldown: " + seconds(status.demonCooldown())
+                    : "Hits: " + status.demonHits() + "/25";
+            draw(g, mc.font, right, y, "Demon Mask", detail, 0xFF6555);
+            y += 30;
+        }
+        if (scythe || status.scytheCooldown() > 0) {
+            String detail = status.scytheCooldown() > 0 ? "Cooldown: " + seconds(status.scytheCooldown()) : "Ready";
+            draw(g, mc.font, right, y, "Dark Scythe", detail, 0xFF4545);
+        }
+    }
+
+    private static void draw(GuiGraphics g, Font font, int right, int y, String name, String detail, int accent) {
+        int left = right - 112;
+        g.fill(left, y, right, y + 26, 0xB0101010);
+        g.fill(left, y, left + 2, y + 26, 0xFF000000 | accent);
+        g.drawString(font, name, left + 6, y + 4, accent, true);
+        g.drawString(font, detail, left + 6, y + 15, 0xFFFFFF, true);
+    }
+}
