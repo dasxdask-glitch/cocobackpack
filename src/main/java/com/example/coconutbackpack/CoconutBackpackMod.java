@@ -36,7 +36,7 @@ public class CoconutBackpackMod {
     };
 
     public static final RegistryObject<Item> COCONUT_BACKPACK = ITEMS.register("coconut_backpack",
-            () -> new ArmorItem(COCONUT_MATERIAL, ArmorItem.Type.CHESTPLATE,
+            () -> new CoconutBackpackItem(COCONUT_MATERIAL, ArmorItem.Type.CHESTPLATE,
                     new Item.Properties().stacksTo(1).fireResistant()));
 
     public CoconutBackpackMod() {
