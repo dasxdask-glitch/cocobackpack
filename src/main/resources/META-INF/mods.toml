@@ -3,10 +3,10 @@ loaderVersion="[47,)"
 license="MIT"
 [[mods]]
 modId="coconutbackpack"
-version="1.1.0"
+version="1.2.0"
 displayName="Coconut Backpack"
 authors="OpenAI"
-description='''Adds a Coconut Backpack chestplate that deploys at critical health, grants ten seconds of invulnerability, and plays note-block sounds.'''
+description='''Adds a Demon Mask and a Coconut Backpack chestplate that deploys at critical health, grants ten seconds of invulnerability, and plays note-block sounds.'''
 [[dependencies.coconutbackpack]]
 modId="forge"
 mandatory=true

@@ -39,6 +39,21 @@ public class CoconutBackpackMod {
             () -> new CoconutBackpackItem(COCONUT_MATERIAL, ArmorItem.Type.CHESTPLATE,
                     new Item.Properties().stacksTo(1).fireResistant()));
 
+    public static final ArmorMaterial DEMON_MATERIAL = new ArmorMaterial() {
+        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.HELMET ? 407 : 0; }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.HELMET ? 8 : 0; }
+        @Override public int getEnchantmentValue() { return 12; }
+        @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_NETHERITE; }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BLAZE_POWDER); }
+        @Override public String getName() { return MODID + ":demon"; }
+        @Override public float getToughness() { return 3.0F; }
+        @Override public float getKnockbackResistance() { return 0.0F; }
+    };
+
+    public static final RegistryObject<Item> DEMON_MASK = ITEMS.register("demon_mask",
+            () -> new DemonMaskItem(DEMON_MATERIAL, ArmorItem.Type.HELMET,
+                    new Item.Properties().stacksTo(1).fireResistant()));
+
     public CoconutBackpackMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
@@ -46,6 +61,9 @@ public class CoconutBackpackMod {
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
-        if (event.getTabKey() == CreativeModeTabs.COMBAT) event.accept(COCONUT_BACKPACK);
+        if (event.getTabKey() == CreativeModeTabs.COMBAT) {
+            event.accept(COCONUT_BACKPACK);
+            event.accept(DEMON_MASK);
+        }
     }
 }

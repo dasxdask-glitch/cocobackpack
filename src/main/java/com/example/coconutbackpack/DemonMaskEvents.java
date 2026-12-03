@@ -1,0 +1,121 @@
+package com.example.coconutbackpack;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID)
+public final class DemonMaskEvents {
+    private static final Map<UUID, State> STATES = new HashMap<>();
+    private static final int HITS = 25;
+    private static final double RADIUS = 3.0;
+    private static final SoundEvent[] SOUNDS = {
+        SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT,
+        SoundEvents.BLAZE_SHOOT, SoundEvents.BLAZE_SHOOT, SoundEvents.BLAZE_AMBIENT
+    };
+    private static final int[] BEATS = {0, 5, 10, 13, 20};
+
+    private static class State {
+        int hits;
+        int animation = -1;
+        boolean queued;
+        boolean casting;
+    }
+
+    private static boolean wears(Player player) {
+        return player.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DEMON_MASK.get());
+    }
+
+    @SubscribeEvent
+    public static void onDamage(LivingDamageEvent event) {
+        if (event.getEntity().level().isClientSide || event.getAmount() <= 0.0F) return;
+        if (event.getSource().getEntity() instanceof ServerPlayer player && wears(player)) {
+            State state = STATES.computeIfAbsent(player.getUUID(), ignored -> new State());
+            event.setAmount(event.getAmount() * 1.25F);
+            if (!state.casting && event.getEntity() instanceof Enemy) {
+                if (++state.hits >= HITS) {
+                    state.hits = 0;
+                    state.queued = true;
+                }
+                player.displayClientMessage(Component.literal("Demon Mask: " + (state.queued ? HITS : state.hits) + "/" + HITS + " hits"), true);
+            }
+        } else if (event.getSource().getEntity() instanceof TamableAnimal pet && pet.isTame()
+                && pet.getOwner() instanceof ServerPlayer owner && wears(owner)) {
+            event.setAmount(event.getAmount() * 2.5F);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.PlayerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer player)) return;
+        if (!wears(player) || !player.isAlive()) {
+            STATES.remove(player.getUUID());
+            return;
+        }
+        ServerLevel level = player.serverLevel();
+        State state = STATES.computeIfAbsent(player.getUUID(), ignored -> new State());
+        if (player.tickCount % 3 == 0) {
+            double yaw = Math.toRadians(player.getYHeadRot());
+            double x = Math.cos(yaw) * 0.33;
+            double z = Math.sin(yaw) * 0.33;
+            double y = player.getEyeY() + 0.31;
+            level.sendParticles(ParticleTypes.FLAME, player.getX() + x, y, player.getZ() + z, 2, 0.025, 0.06, 0.025, 0.015);
+            level.sendParticles(ParticleTypes.FLAME, player.getX() - x, y, player.getZ() - z, 2, 0.025, 0.06, 0.025, 0.015);
+        }
+        if (state.queued) {
+            state.queued = false;
+            state.animation = 0;
+            state.casting = true;
+            try {
+                for (LivingEntity mob : level.getEntitiesOfClass(LivingEntity.class, player.getBoundingBox().inflate(RADIUS),
+                        entity -> entity instanceof Enemy && entity.isAlive())) {
+                    double dx = mob.getX() - player.getX();
+                    double dz = mob.getZ() - player.getZ();
+                    if (dx * dx + dz * dz <= RADIUS * RADIUS && Math.abs(Math.abs(dx) - Math.abs(dz)) <= 0.9) {
+                        mob.hurt(player.damageSources().playerAttack(player), 6.0F);
+                        mob.setSecondsOnFire(4);
+                    }
+                }
+            } finally {
+                state.casting = false;
+            }
+            player.displayClientMessage(Component.literal("Demon Mask: FIRE X!"), true);
+        }
+        if (state.animation >= 0) {
+            int tick = state.animation++;
+            for (int i = 0; i < BEATS.length; i++) {
+                if (tick == BEATS[i]) level.playSound(null, player.blockPosition(), SOUNDS[i], SoundSource.PLAYERS, 0.8F, 0.9F + i * 0.08F);
+            }
+            if (tick % 2 == 0) {
+                for (int step = -10; step <= 10; step++) {
+                    double d = step * RADIUS / (10.0 * Math.sqrt(2.0));
+                    level.sendParticles(ParticleTypes.FLAME, player.getX()+d, player.getY()+0.2, player.getZ()+d, 2, 0.07, 0.08, 0.07, 0.015);
+                    level.sendParticles(ParticleTypes.FLAME, player.getX()+d, player.getY()+0.2, player.getZ()-d, 2, 0.07, 0.08, 0.07, 0.015);
+                }
+            }
+            if (state.animation >= 26) state.animation = -1;
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        STATES.remove(event.getEntity().getUUID());
+    }
+}
