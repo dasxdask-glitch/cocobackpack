@@ -1,8 +1,7 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
-    "skin": "coconutbackpack:models/armor/coconut_layer_1",
-    "particle": "coconutbackpack:models/armor/coconut_layer_1"
+    "skin": "coconutbackpack:item/coconut_backpack_palette",
+    "particle": "#skin"
   },
   "elements": [
     {
@@ -19,55 +18,55 @@
       "faces": {
         "north": {
           "uv": [
-            1,
-            1,
-            4,
-            2
+            0.5,
+            0.5,
+            3.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "south": {
           "uv": [
-            1,
-            1,
-            4,
-            2
+            0.5,
+            0.5,
+            3.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "east": {
           "uv": [
-            1,
-            1,
-            4,
-            2
+            0.5,
+            0.5,
+            3.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "west": {
           "uv": [
-            1,
-            1,
-            4,
-            2
+            0.5,
+            0.5,
+            3.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "up": {
           "uv": [
-            1,
-            1,
-            4,
-            2
+            0.5,
+            0.5,
+            3.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "down": {
           "uv": [
-            1,
-            1,
-            4,
-            2
+            0.5,
+            0.5,
+            3.5,
+            15.5
           ],
           "texture": "#skin"
         }
@@ -87,55 +86,55 @@
       "faces": {
         "north": {
           "uv": [
-            6.1,
-            0.2,
+            4.5,
+            0.5,
             7.5,
-            1.4
+            15.5
           ],
           "texture": "#skin"
         },
         "south": {
           "uv": [
-            6.1,
-            0.2,
+            4.5,
+            0.5,
             7.5,
-            1.4
+            15.5
           ],
           "texture": "#skin"
         },
         "east": {
           "uv": [
-            6.1,
-            0.2,
+            4.5,
+            0.5,
             7.5,
-            1.4
+            15.5
           ],
           "texture": "#skin"
         },
         "west": {
           "uv": [
-            6.1,
-            0.2,
+            4.5,
+            0.5,
             7.5,
-            1.4
+            15.5
           ],
           "texture": "#skin"
         },
         "up": {
           "uv": [
-            6.1,
-            0.2,
+            4.5,
+            0.5,
             7.5,
-            1.4
+            15.5
           ],
           "texture": "#skin"
         },
         "down": {
           "uv": [
-            6.1,
-            0.2,
+            4.5,
+            0.5,
             7.5,
-            1.4
+            15.5
           ],
           "texture": "#skin"
         }
@@ -155,55 +154,55 @@
       "faces": {
         "north": {
           "uv": [
-            8.1,
-            0.2,
-            9.5,
-            1.4
+            8.5,
+            0.5,
+            11.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "south": {
           "uv": [
-            8.1,
-            0.2,
-            9.5,
-            1.4
+            8.5,
+            0.5,
+            11.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "east": {
           "uv": [
-            8.1,
-            0.2,
-            9.5,
-            1.4
+            8.5,
+            0.5,
+            11.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "west": {
           "uv": [
-            8.1,
-            0.2,
-            9.5,
-            1.4
+            8.5,
+            0.5,
+            11.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "up": {
           "uv": [
-            8.1,
-            0.2,
-            9.5,
-            1.4
+            8.5,
+            0.5,
+            11.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "down": {
           "uv": [
-            8.1,
-            0.2,
-            9.5,
-            1.4
+            8.5,
+            0.5,
+            11.5,
+            15.5
           ],
           "texture": "#skin"
         }
@@ -223,55 +222,55 @@
       "faces": {
         "north": {
           "uv": [
-            10.1,
-            0.2,
             12.5,
-            1.4
+            0.5,
+            15.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "south": {
           "uv": [
-            10.1,
-            0.2,
             12.5,
-            1.4
+            0.5,
+            15.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "east": {
           "uv": [
-            10.1,
-            0.2,
             12.5,
-            1.4
+            0.5,
+            15.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "west": {
           "uv": [
-            10.1,
-            0.2,
             12.5,
-            1.4
+            0.5,
+            15.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "up": {
           "uv": [
-            10.1,
-            0.2,
             12.5,
-            1.4
+            0.5,
+            15.5,
+            15.5
           ],
           "texture": "#skin"
         },
         "down": {
           "uv": [
-            10.1,
-            0.2,
             12.5,
-            1.4
+            0.5,
+            15.5,
+            15.5
           ],
           "texture": "#skin"
         }
@@ -292,6 +291,11 @@
       ]
     },
     "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
       "translation": [
         0,
         3,
@@ -344,5 +348,6 @@
         0.8
       ]
     }
-  }
+  },
+  "gui_light": "front"
 }

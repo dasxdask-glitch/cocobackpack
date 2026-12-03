@@ -1,8 +1,7 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
-    "skin": "coconutbackpack:item/dark_scythe",
-    "particle": "coconutbackpack:item/dark_scythe"
+    "skin": "coconutbackpack:item/dark_scythe_palette",
+    "particle": "#skin"
   },
   "elements": [
     {
@@ -1652,6 +1651,11 @@
       ]
     },
     "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
       "translation": [
         0,
         3,
@@ -1665,13 +1669,13 @@
     },
     "thirdperson_righthand": {
       "rotation": [
-        0,
+        180,
         90,
         -15
       ],
       "translation": [
         0,
-        5,
+        -2,
         0
       ],
       "scale": [
@@ -1682,13 +1686,13 @@
     },
     "thirdperson_lefthand": {
       "rotation": [
-        0,
+        180,
         -90,
         15
       ],
       "translation": [
         0,
-        5,
+        -2,
         0
       ],
       "scale": [
@@ -1699,13 +1703,13 @@
     },
     "firstperson_righthand": {
       "rotation": [
-        0,
+        180,
         -90,
         -10
       ],
       "translation": [
         1,
-        3,
+        0,
         0
       ],
       "scale": [
@@ -1716,13 +1720,13 @@
     },
     "firstperson_lefthand": {
       "rotation": [
-        0,
+        180,
         90,
         10
       ],
       "translation": [
         1,
-        3,
+        0,
         0
       ],
       "scale": [
@@ -1743,5 +1747,6 @@
         0.9
       ]
     }
-  }
+  },
+  "gui_light": "front"
 }
