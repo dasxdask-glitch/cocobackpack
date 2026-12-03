@@ -26,12 +26,12 @@ public class CoconutBackpackMod {
 
     public static final ArmorMaterial COCONUT_MATERIAL = new ArmorMaterial() {
         @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 455 : 0; }
-        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 6 : 0; }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 10 : 0; }
         @Override public int getEnchantmentValue() { return 12; }
         @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_LEATHER; }
         @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BROWN_DYE); }
         @Override public String getName() { return MODID + ":coconut"; }
-        @Override public float getToughness() { return 2.0F; }
+        @Override public float getToughness() { return 3.0F; }
         @Override public float getKnockbackResistance() { return 0.05F; }
     };
 
