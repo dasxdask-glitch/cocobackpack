@@ -49,7 +49,7 @@ public final class BeeSpecialAbilities {
 
     public static String bonusLabel(CompanionBee.Kind kind) {
         return switch(kind) {
-            case BASIC -> "+1 max health";
+            case BASIC -> "+2 max health";
             case BRAVE -> "+5% player damage";
             case RAGE -> "+5% pet damage";
             case FIRE -> "+5% player damage to burning enemies";
@@ -141,7 +141,7 @@ public final class BeeSpecialAbilities {
             var health=p.getAttribute(Attributes.MAX_HEALTH);
             if(health!=null) {
                 if(kinds.contains(CompanionBee.Kind.BASIC)) {
-                    if(health.getModifier(HEALTH)==null) health.addTransientModifier(new AttributeModifier(HEALTH,"Gifted Basic Bee",1,AttributeModifier.Operation.ADDITION));
+                    if(health.getModifier(HEALTH)==null) health.addTransientModifier(new AttributeModifier(HEALTH,"Gifted Basic Bee",2,AttributeModifier.Operation.ADDITION));
                 } else if(health.getModifier(HEALTH)!=null) {
                     health.removeModifier(HEALTH);
                     if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
