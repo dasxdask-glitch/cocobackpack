@@ -11,11 +11,62 @@ import net.minecraft.world.entity.animal.Bee;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.entity.living.LivingDeathEvent;
+import net.minecraftforge.event.entity.living.LivingAttackEvent;
+import net.minecraftforge.eventbus.api.EventPriority;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid=CoconutBackpackMod.MODID)
 public final class BeeCompanionEvents {
+    private static final int MAX_BEES = 5;
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onJoin(EntityJoinLevelEvent event) {
+        if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof CompanionBee pet
+                && pet.ownerId() != null) {
+            BeeOwnershipData.get(level).add(pet.ownerId(), pet.getUUID());
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof CompanionBee pet && pet.level() instanceof ServerLevel level
+                && pet.ownerId() != null) {
+            BeeOwnershipData.get(level).remove(pet.ownerId(), pet.getUUID());
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.HIGHEST)
+    public static void protectOwnedBee(LivingAttackEvent event) {
+        if (!(event.getEntity() instanceof CompanionBee bee) || bee.ownerId() == null) return;
+        Entity attacker = event.getSource().getEntity();
+        Entity direct = event.getSource().getDirectEntity();
+        if ((attacker != null && bee.ownerId().equals(attacker.getUUID()))
+                || (direct != null && bee.ownerId().equals(direct.getUUID()))) {
+            event.setCanceled(true);
+        }
+    }
+
+    private static void playHatchSound(ServerPlayer p, CompanionBee.Kind kind) {
+        switch (kind) {
+            case BASIC -> p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 1.0F);
+            case BRAVE -> p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 1.0F, 1.3F);
+            case RAGE, FIRE -> {
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.65F, 1.5F);
+            }
+            case MUSIC -> p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.2F);
+            case DIGITAL -> {
+                p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8F, 1.7F);
+            }
+        }
+    }
+
     public static Entity ownerOf(Entity entity) {
         if (entity instanceof CompanionBee bee) return bee.owner();
         if (entity instanceof TamableAnimal pet && pet.isTame()) return pet.getOwner();
@@ -40,18 +91,26 @@ public final class BeeCompanionEvents {
             }
             if (!jelly) return;
             pet.reroll();
+            playHatchSound(p, pet.kind());
             if (!p.getAbilities().instabuild) stack.shrink(1);
             p.displayClientMessage(Component.literal("Royal Jelly: " + pet.kind().label), true);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY()+0.5, pet.getZ(), 12, 0.3,0.3,0.3,0);
         } else if (honeycomb) {
+            BeeOwnershipData ownership = BeeOwnershipData.get(level);
+            if (ownership.count(p.getUUID()) >= MAX_BEES) {
+                p.displayClientMessage(Component.literal("Your bee limit is full (5/5)."), true);
+                return;
+            }
             CompanionBee pet = CoconutBackpackMod.COMPANION_BEE.get().create(level);
             if (pet == null) return;
             pet.moveTo(bee.getX(), bee.getY(), bee.getZ(), bee.getYRot(), bee.getXRot());
             pet.bind(p);
             if (!level.addFreshEntity(pet)) return;
+            ownership.add(p.getUUID(), pet.getUUID());
             bee.discard();
+            playHatchSound(p, pet.kind());
             if (!p.getAbilities().instabuild) stack.shrink(1);
-            p.displayClientMessage(Component.literal("You tamed a Basic Bee!"), true);
+            p.displayClientMessage(Component.literal("You tamed a Basic Bee! (" + ownership.count(p.getUUID()) + "/5)"), true);
             level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getY()+0.5, pet.getZ(), 8, 0.3,0.3,0.3,0);
         } else p.displayClientMessage(Component.literal("Tame this bee with honeycomb first."), true);
     }

@@ -70,6 +70,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -138,6 +148,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -206,6 +226,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -274,6 +304,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -342,6 +382,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -410,6 +460,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -478,6 +538,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -546,6 +616,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -614,6 +694,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -682,6 +772,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -750,6 +850,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -818,6 +928,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -886,6 +1006,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -954,6 +1084,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1022,6 +1162,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1090,6 +1240,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1158,6 +1318,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1226,6 +1396,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1294,6 +1474,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1362,6 +1552,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1430,6 +1630,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1498,6 +1708,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1566,6 +1786,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     },
     {
@@ -1634,6 +1864,16 @@
           ],
           "texture": "#skin"
         }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "z",
+        "angle": -45,
+        "rescale": false
       }
     }
   ],
@@ -1642,7 +1882,7 @@
       "rotation": [
         0,
         0,
-        -15
+        0
       ],
       "scale": [
         0.9,
@@ -1667,74 +1907,6 @@
         0.5
       ]
     },
-    "thirdperson_righthand": {
-      "rotation": [
-        0,
-        135,
-        -35
-      ],
-      "translation": [
-        0,
-        4,
-        0
-      ],
-      "scale": [
-        1.4,
-        1.4,
-        1.4
-      ]
-    },
-    "thirdperson_lefthand": {
-      "rotation": [
-        0,
-        -135,
-        35
-      ],
-      "translation": [
-        0,
-        4,
-        0
-      ],
-      "scale": [
-        1.4,
-        1.4,
-        1.4
-      ]
-    },
-    "firstperson_righthand": {
-      "rotation": [
-        0,
-        0,
-        10
-      ],
-      "translation": [
-        -1.5,
-        4,
-        -2
-      ],
-      "scale": [
-        0.85,
-        0.85,
-        0.85
-      ]
-    },
-    "firstperson_lefthand": {
-      "rotation": [
-        0,
-        180,
-        10
-      ],
-      "translation": [
-        -1.5,
-        4,
-        -2
-      ],
-      "scale": [
-        0.85,
-        0.85,
-        0.85
-      ]
-    },
     "fixed": {
       "rotation": [
         0,
@@ -1748,5 +1920,6 @@
       ]
     }
   },
-  "gui_light": "front"
+  "gui_light": "front",
+  "parent": "minecraft:item/handheld"
 }

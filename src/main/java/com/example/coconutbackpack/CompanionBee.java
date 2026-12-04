@@ -60,6 +60,8 @@ public final class CompanionBee extends Bee {
         setKind(Kind.BASIC);
     }
 
+    public UUID ownerId() { return ownerId; }
+
     public boolean ownedBy(ServerPlayer p) { return p.getUUID().equals(ownerId); }
 
     public ServerPlayer owner() {
