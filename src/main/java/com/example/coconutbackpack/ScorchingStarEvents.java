@@ -103,7 +103,7 @@ public final class ScorchingStarEvents {
     public static void onDamage(LivingDamageEvent event) {
         if (event.getEntity().level().isClientSide || event.getAmount() <= 0.0F) return;
         if (event.getSource().getEntity() instanceof ServerPlayer p && wears(p)) {
-            if (active(p) > 0) event.setAmount(event.getAmount() * (1.0F + burning(p) * 0.05F));
+            if (active(p) > 0) event.setAmount(event.getAmount() * (1.0F + Math.min(15, burning(p)) * 0.02F));
             Charge c = CHARGES.get(p.getUUID());
             if (c != null && c.target() == event.getEntity().getId() && c.tick() == p.tickCount
                     && event.getSource().getDirectEntity() == p && event.getSource().is(DamageTypes.PLAYER_ATTACK)) {
@@ -121,7 +121,7 @@ public final class ScorchingStarEvents {
                 }
             }
         } else if (BeeCompanionEvents.ownerOf(event.getSource().getEntity()) instanceof ServerPlayer owner && active(owner) > 0) {
-            event.setAmount(event.getAmount() * 1.5F);
+            event.setAmount(event.getAmount() * 1.15F);
         }
     }
 

@@ -17,9 +17,9 @@ import net.minecraft.world.level.Level;
 
 public final class DarkScytheItem extends SwordItem {
     public DarkScytheItem(Properties properties) {
-        // Base player attack 1 + diamond tier 3 + bonus 2 = 6 (iron sword damage).
+        // Base player attack 1 + diamond tier 3 + bonus 1 = 5.
         // Base player attack speed 4 - 2.6 = 1.4.
-        super(Tiers.DIAMOND, 2, -2.6F, properties);
+        super(Tiers.DIAMOND, 1, -2.6F, properties);
     }
 
     @Override
@@ -43,7 +43,7 @@ public final class DarkScytheItem extends SwordItem {
     @Override
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.literal("+200% damage to burning targets").withStyle(ChatFormatting.RED));
+        tooltip.add(Component.literal("+75% damage to burning targets").withStyle(ChatFormatting.RED));
         tooltip.add(Component.literal("Right-click: launch a short flame slash (1s, 4 blocks)").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Burns hostile mobs for 2s; cooldown: 15s").withStyle(ChatFormatting.GRAY));
     }

@@ -78,7 +78,7 @@ public final class DemonMaskEvents {
         if (event.getEntity().level().isClientSide || event.getAmount() <= 0.0F) return;
         if (event.getSource().getEntity() instanceof ServerPlayer player && wears(player)) {
             State state = STATES.computeIfAbsent(player.getUUID(), ignored -> new State());
-            event.setAmount(event.getAmount() * 1.25F);
+            event.setAmount(event.getAmount() * 1.10F);
             boolean charged = state.chargedTarget == event.getEntity().getId()
                     && state.chargedTick == player.tickCount
                     && event.getSource().getDirectEntity() == player
@@ -95,7 +95,7 @@ public final class DemonMaskEvents {
                 }
             }
         } else if (BeeCompanionEvents.ownerOf(event.getSource().getEntity()) instanceof ServerPlayer owner && wears(owner)) {
-            event.setAmount(event.getAmount() * 2.0F);
+            event.setAmount(event.getAmount() * 1.25F);
         }
     }
 

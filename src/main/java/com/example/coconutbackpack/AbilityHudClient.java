@@ -66,7 +66,7 @@ public final class AbilityHudClient {
             y += 30;
         }
         if (star) {
-            String detail = status.starActive() > 0 ? seconds(status.starActive()) + " | +" + (status.starBurning()*5) + "%"
+            String detail = status.starActive() > 0 ? seconds(status.starActive()) + " | +" + (Math.min(15, status.starBurning())*2) + "%"
                     : status.starCooldown() > 0 ? "Cooldown: " + seconds(status.starCooldown())
                     : "Hits: " + status.starHits() + "/50";
             draw(g, mc.font, right, y, "Scorching Star", detail, 0xFFB32C);

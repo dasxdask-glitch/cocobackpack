@@ -86,7 +86,7 @@ public final class DarkScytheEvents {
                 && event.getSource().is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
                 && player.getMainHandItem().is(CoconutBackpackMod.DARK_SCYTHE.get())
                 && event.getEntity().isOnFire()) {
-            event.setAmount(event.getAmount() * 3.0F);
+            event.setAmount(event.getAmount() * 1.75F);
         }
     }
 }

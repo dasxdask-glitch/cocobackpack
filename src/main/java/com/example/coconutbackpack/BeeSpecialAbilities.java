@@ -49,15 +49,15 @@ public final class BeeSpecialAbilities {
 
     public static String bonusLabel(CompanionBee.Kind kind) {
         return switch(kind) {
-            case BASIC -> "+2 max health";
-            case BRAVE -> "+10% player damage";
-            case RAGE -> "+10% pet damage";
-            case FIRE -> "+10% player damage to burning enemies";
-            case MUSIC -> "+5% movement speed";
-            case DEMON -> "+15% pet damage to burning enemies";
-            case PRECISE -> "+10% projectile damage";
-            case SPICY -> "+10% pet damage";
-            case DIGITAL -> "+15% player damage to slowed enemies";
+            case BASIC -> "+1 max health";
+            case BRAVE -> "+5% player damage";
+            case RAGE -> "+5% pet damage";
+            case FIRE -> "+5% player damage to burning enemies";
+            case MUSIC -> "+2% movement speed";
+            case DEMON -> "+7% pet damage to burning enemies";
+            case PRECISE -> "+5% projectile damage";
+            case SPICY -> "+5% pet damage";
+            case DIGITAL -> "+7% player damage to slowed enemies";
         };
     }
 
@@ -135,13 +135,13 @@ public final class BeeSpecialAbilities {
             var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
             if(speed!=null) {
                 if(kinds.contains(CompanionBee.Kind.MUSIC)) {
-                    if(speed.getModifier(SPEED)==null) speed.addTransientModifier(new AttributeModifier(SPEED,"Gifted Music Bee",0.05,AttributeModifier.Operation.MULTIPLY_TOTAL));
+                    if(speed.getModifier(SPEED)==null) speed.addTransientModifier(new AttributeModifier(SPEED,"Gifted Music Bee",0.02,AttributeModifier.Operation.MULTIPLY_TOTAL));
                 } else speed.removeModifier(SPEED);
             }
             var health=p.getAttribute(Attributes.MAX_HEALTH);
             if(health!=null) {
                 if(kinds.contains(CompanionBee.Kind.BASIC)) {
-                    if(health.getModifier(HEALTH)==null) health.addTransientModifier(new AttributeModifier(HEALTH,"Gifted Basic Bee",2,AttributeModifier.Operation.ADDITION));
+                    if(health.getModifier(HEALTH)==null) health.addTransientModifier(new AttributeModifier(HEALTH,"Gifted Basic Bee",1,AttributeModifier.Operation.ADDITION));
                 } else if(health.getModifier(HEALTH)!=null) {
                     health.removeModifier(HEALTH);
                     if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
@@ -204,17 +204,17 @@ public final class BeeSpecialAbilities {
         if(attacker instanceof ServerPlayer p){
             var kinds=gifted(p);
             float extra=active(FOCUS,p)?0.5F:0;
-            if(kinds.contains(CompanionBee.Kind.BRAVE))extra+=0.1F;
-            if(kinds.contains(CompanionBee.Kind.FIRE)&&event.getEntity().isOnFire())extra+=0.1F;
-            if(kinds.contains(CompanionBee.Kind.PRECISE)&&event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile)extra+=0.1F;
-            if(kinds.contains(CompanionBee.Kind.DIGITAL)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.15F;
+            if(kinds.contains(CompanionBee.Kind.BRAVE))extra+=0.05F;
+            if(kinds.contains(CompanionBee.Kind.FIRE)&&event.getEntity().isOnFire())extra+=0.05F;
+            if(kinds.contains(CompanionBee.Kind.PRECISE)&&event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile)extra+=0.05F;
+            if(kinds.contains(CompanionBee.Kind.DIGITAL)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.07F;
             event.setAmount(event.getAmount()*(1+extra));
         } else if(BeeCompanionEvents.ownerOf(attacker) instanceof ServerPlayer p){
             var kinds=gifted(p);
             float extra=(active(SPICY,p)?0.25F:0)+(active(DIGITAL,p)?0.3F:0);
-            if(kinds.contains(CompanionBee.Kind.RAGE))extra+=0.1F;
-            if(kinds.contains(CompanionBee.Kind.SPICY))extra+=0.1F;
-            if(kinds.contains(CompanionBee.Kind.DEMON)&&event.getEntity().isOnFire())extra+=0.15F;
+            if(kinds.contains(CompanionBee.Kind.RAGE))extra+=0.05F;
+            if(kinds.contains(CompanionBee.Kind.SPICY))extra+=0.05F;
+            if(kinds.contains(CompanionBee.Kind.DEMON)&&event.getEntity().isOnFire())extra+=0.07F;
             event.setAmount(event.getAmount()*(1+extra));
         }
     }

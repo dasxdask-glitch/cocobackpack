@@ -41,13 +41,13 @@ public class DemonMaskItem extends ArmorItem {
     public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         tooltip.add(Component.literal("Built-in Fire Protection III").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Owned pets: +100% damage").withStyle(ChatFormatting.RED));
-        tooltip.add(Component.literal("Player: +25% damage").withStyle(ChatFormatting.RED));
+        tooltip.add(Component.literal("Owned pets: +25% damage").withStyle(ChatFormatting.RED));
+        tooltip.add(Component.literal("Player: +10% damage").withStyle(ChatFormatting.RED));
         tooltip.add(Component.literal("Fire X: 25 fully charged melee hits (8s, 5 blocks)").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Ignites and applies Wither II to monsters within 10 blocks").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Cooldown: 30 seconds after Fire X").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Scorching Star: 50 fully charged hits, lasts 20s").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Resistance I, pets +50%, +5% damage per nearby burning mob").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Resistance I, pets +15%, +2% damage per nearby burning mob (max +30%)").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Scorching Star cooldown: 5 minutes").withStyle(ChatFormatting.GRAY));
     }
 
