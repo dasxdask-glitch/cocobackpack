@@ -31,6 +31,12 @@ import net.minecraftforge.fml.common.Mod;
 public final class BeeSpecialAbilities {
     private static final UUID SPEED = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f8810f");
     private static final UUID HEALTH = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88110");
+    private static final UUID BLUE_ARMOR = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88113");
+    private static final UUID BLUE_HEALTH = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88114");
+    private static final UUID BLUE_SPEED = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88115");
+    private static final UUID LUCKY = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88116");
+    private static final UUID MEDIC = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88117");
+    private static final UUID MINER = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88118");
     private static final UUID MUSIC_ATTACK = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88111");
     private static final UUID MUSIC_SPEED = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88112");
     private static final Map<UUID, Long> MUSIC = new HashMap<>();
@@ -63,6 +69,15 @@ public final class BeeSpecialAbilities {
             case PRECISE -> "+5% projectile damage";
             case SPICY -> "+5% pet damage";
             case DIGITAL -> "+7% player damage to slowed enemies";
+            case BUCKO -> "+3% player melee damage";
+            case BUBBLE -> "+3% pet damage to slowed enemies";
+            case FROSTY -> "+3% player damage to slowed enemies";
+            case DIAMOND -> "+1 armor";
+            case TADPOLE -> "+1 max health";
+            case BUOYANT -> "+3% movement speed";
+            case LUCKY -> "+1 luck";
+            case MEDIC -> "+1 max health";
+            case MINER -> "+2% movement speed";
         };
     }
 
@@ -115,7 +130,7 @@ public final class BeeSpecialAbilities {
 
     private static void targetCircle(ServerLevel level, Vec3 point, boolean activated, boolean purple) {
         var dust = new DustParticleOptions(activated ? new Vector3f(0.2F,1F,0.35F)
-                : purple ? new Vector3f(0.75F,0.2F,1F) : new Vector3f(1F,0.12F,0.12F),1.0F);
+                : purple ? new Vector3f(0.75F,0.2F,1F) : new Vector3f(1F,0.12F,0.12F),1.8F);
         for (int i=0;i<12;i++) {
             double a=i*Math.PI/6;
             level.sendParticles(dust,point.x+Math.cos(a)*0.8,point.y+0.12,point.z+Math.sin(a)*0.8,1,0,0,0,0);
@@ -145,6 +160,7 @@ public final class BeeSpecialAbilities {
                 DIGITAL.put(p.getUUID(),t+160);
                 p.displayClientMessage(Component.literal("Digital Bee: Glitch Field! +30% pet damage for 8s"),true);
             }
+            case BUCKO, BUBBLE, FROSTY, DIAMOND, TADPOLE, BUOYANT, LUCKY, MEDIC, MINER -> BlueGearEvents.beeBubble(p,kind);
             default -> {}
         }
     }
@@ -179,11 +195,21 @@ public final class BeeSpecialAbilities {
                 AttributeModifier.Operation.MULTIPLY_TOTAL, kinds.contains(CompanionBee.Kind.MUSIC));
         modifier(p, Attributes.MAX_HEALTH, HEALTH, "Gifted Basic Bee", 2,
                 AttributeModifier.Operation.ADDITION, kinds.contains(CompanionBee.Kind.BASIC));
+        modifier(p, Attributes.ARMOR, BLUE_ARMOR, "Gifted Diamond Bee", 1,
+                AttributeModifier.Operation.ADDITION, kinds.contains(CompanionBee.Kind.DIAMOND));
+        modifier(p, Attributes.MAX_HEALTH, BLUE_HEALTH, "Gifted Tadpole Bee", 1,
+                AttributeModifier.Operation.ADDITION, kinds.contains(CompanionBee.Kind.TADPOLE));
+        modifier(p, Attributes.MOVEMENT_SPEED, BLUE_SPEED, "Gifted Buoyant Bee", 0.03,
+                AttributeModifier.Operation.MULTIPLY_TOTAL, kinds.contains(CompanionBee.Kind.BUOYANT));
+        modifier(p, Attributes.LUCK, LUCKY, "Gifted Lucky Bee", 1, AttributeModifier.Operation.ADDITION,kinds.contains(CompanionBee.Kind.LUCKY));
+        modifier(p, Attributes.MAX_HEALTH, MEDIC, "Gifted Medic Bee", 1, AttributeModifier.Operation.ADDITION,kinds.contains(CompanionBee.Kind.MEDIC));
+        modifier(p, Attributes.MOVEMENT_SPEED, MINER, "Gifted Miner Bee", 0.02, AttributeModifier.Operation.MULTIPLY_TOTAL,kinds.contains(CompanionBee.Kind.MINER));
         if (p.getHealth()>p.getMaxHealth()) p.setHealth(p.getMaxHealth());
     }
 
     public static void recall(ServerPlayer p) {
         clear(p.getUUID());
+        BlueGearEvents.recall(p);
         MUSIC.remove(p.getUUID());
         updateMusic(p);
         refreshGifted(p);
@@ -209,9 +235,20 @@ public final class BeeSpecialAbilities {
                 Entity source=level.getEntity(token.bee());
                 if(t>=token.end() || !token.dimension().equals(level.dimension()) || !(source instanceof CompanionBee b) || !b.isAlive() || b.kind()!=e.getKey()) {iter.remove();continue;}
                 if(p.position().distanceToSqr(token.point())<=1.0) {pickup(p,e.getKey(),token.bee());iter.remove();continue;}
-                if(t%8==0) {
-                    SimpleParticleType type=switch(e.getKey()) {case PRECISE->ParticleTypes.CRIT;case SPICY->ParticleTypes.FLAME;default->ParticleTypes.ELECTRIC_SPARK;};
-                    ring(level,token.point(),type,0.45);
+                if(t%5==0) {
+                    SimpleParticleType type=switch(e.getKey()) {case PRECISE->ParticleTypes.CRIT;case SPICY->ParticleTypes.FLAME;case BUCKO,BUBBLE,FROSTY,DIAMOND,TADPOLE,BUOYANT->ParticleTypes.SPLASH;case LUCKY,MEDIC,MINER->ParticleTypes.HAPPY_VILLAGER;default->ParticleTypes.ELECTRIC_SPARK;};
+                    var color = switch(e.getKey()) {
+                        case PRECISE -> new Vector3f(1,0.2F,0.2F);
+                        case SPICY -> new Vector3f(1,0.5F,0.1F);
+                        case LUCKY,MEDIC,MINER -> new Vector3f(0.3F,1,0.3F);
+                        default -> new Vector3f(0.2F,0.8F,1);
+                    };
+                    var glow = new DustParticleOptions(color,2.2F);
+                    for(int i=0;i<8;i++){
+                        double a=i*Math.PI/4;
+                        level.sendParticles(glow,token.point().x+Math.cos(a)*0.6,token.point().y+0.65,token.point().z+Math.sin(a)*0.6,1,0,0,0,0);
+                    }
+                    level.sendParticles(glow,token.point().x,token.point().y+1.15,token.point().z,1,0,0,0,0);
                     level.sendParticles(type,token.point().x,token.point().y+0.5,token.point().z,1,0.1,0.15,0.1,0);
                 }
             }
@@ -227,7 +264,7 @@ public final class BeeSpecialAbilities {
                 int mask=targets.mask();
                 for(int i=0;i<3;i++) {
                     Vec3 point=targets.points().get(i);
-                    if(t%10==0) targetCircle(level,point,(mask&(1<<i))!=0,i==2);
+                    if(t%5==0) targetCircle(level,point,(mask&(1<<i))!=0,i==2);
                     if((mask&(1<<i))==0 && p.position().distanceToSqr(point)<=1.0) {
                         mask|=1<<i;
                         p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,0.8F,1+Integer.bitCount(mask)*0.2F);
@@ -269,6 +306,8 @@ public final class BeeSpecialAbilities {
             var kinds=gifted(p);
             float extra=active(FOCUS,p)?0.5F:0;
             if(kinds.contains(CompanionBee.Kind.BRAVE))extra+=0.05F;
+            if(kinds.contains(CompanionBee.Kind.BUCKO)&&event.getSource().getDirectEntity()==p)extra+=0.03F;
+            if(kinds.contains(CompanionBee.Kind.FROSTY)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.03F;
             if(kinds.contains(CompanionBee.Kind.FIRE)&&event.getEntity().isOnFire())extra+=0.05F;
             if(kinds.contains(CompanionBee.Kind.PRECISE)&&event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile)extra+=0.05F;
             if(kinds.contains(CompanionBee.Kind.DIGITAL)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.07F;
@@ -277,6 +316,7 @@ public final class BeeSpecialAbilities {
             var kinds=gifted(p);
             float extra=(active(SPICY,p)?0.25F:0)+(active(DIGITAL,p)?0.3F:0);
             if(kinds.contains(CompanionBee.Kind.RAGE))extra+=0.05F;
+            if(kinds.contains(CompanionBee.Kind.BUBBLE)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.03F;
             if(kinds.contains(CompanionBee.Kind.SPICY))extra+=0.05F;
             if(kinds.contains(CompanionBee.Kind.DEMON)&&event.getEntity().isOnFire())extra+=0.07F;
             event.setAmount(event.getAmount()*(1+extra));

@@ -59,13 +59,13 @@ public final class BeeCompanionEvents {
     private static void playHatchSound(ServerPlayer p, CompanionBee.Kind kind) {
         switch (kind) {
             case BASIC -> p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 1.0F);
-            case BRAVE -> p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 1.0F, 1.3F);
-            case RAGE, FIRE -> {
+            case BRAVE, BUCKO, MINER -> p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 1.0F, 1.3F);
+            case RAGE, FIRE, BUBBLE, FROSTY, LUCKY -> {
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.65F, 1.5F);
             }
-            case MUSIC, DEMON -> p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.2F);
-            case DIGITAL, PRECISE, SPICY -> {
+            case MUSIC, DEMON, DIAMOND, MEDIC -> p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.2F);
+            case DIGITAL, PRECISE, SPICY, TADPOLE, BUOYANT -> {
                 p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8F, 1.7F);
             }

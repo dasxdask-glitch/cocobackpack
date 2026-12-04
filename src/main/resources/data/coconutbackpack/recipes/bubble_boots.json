@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "P P",
+    "DBD",
+    "H H"
+  ],
+  "key": {
+    "P": {
+      "item": "minecraft:prismarine_crystals"
+    },
+    "D": {
+      "item": "minecraft:diamond"
+    },
+    "B": {
+      "item": "minecraft:diamond_boots"
+    },
+    "H": {
+      "item": "minecraft:honeycomb_block"
+    }
+  },
+  "result": {
+    "item": "coconutbackpack:bubble_boots",
+    "count": 1
+  }
+}

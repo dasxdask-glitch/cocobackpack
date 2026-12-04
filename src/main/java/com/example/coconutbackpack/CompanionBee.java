@@ -34,7 +34,19 @@ public final class CompanionBee extends Bee {
         DIGITAL("Digital Bee", "Mythic", 24, 7),
         DEMON("Demon Bee", "Legendary", 20, 6),
         PRECISE("Precise Bee", "Mythic", 24, 7),
-        SPICY("Spicy Bee", "Mythic", 26, 7);
+        SPICY("Spicy Bee", "Mythic", 26, 7),
+        BUCKO("Bucko Bee", "Rare", 12, 4),
+        BUBBLE("Bubble Bee", "Epic", 14, 4),
+        FROSTY("Frosty Bee", "Epic", 14, 4),
+        DIAMOND("Diamond Bee", "Legendary", 20, 6),
+        TADPOLE("Tadpole Bee", "Mythic", 24, 6),
+        BUOYANT("Buoyant Bee", "Mythic", 26, 7),
+        LUCKY("Lucky Bee", "Epic", 14, 3),
+        MEDIC("Medic Bee", "Legendary", 18, 3),
+        MINER("Miner Bee", "Rare", 12, 3);
+
+        public boolean blue() { return this==BUCKO || this==BUBBLE || this==FROSTY || this==DIAMOND || this==TADPOLE || this==BUOYANT; }
+        public boolean utility() { return this==LUCKY || this==MEDIC || this==MINER; }
 
         final String label, rarity;
         final double health;
@@ -122,15 +134,13 @@ public final class CompanionBee extends Bee {
         abilityWait = 0;
         boolean mythic = getRandom().nextInt(10000) < mythicBasisPoints;
         if (mythic) {
-            int n = getRandom().nextInt(10);
-            if (n < 4) setKind(Kind.DIGITAL);
-            else if (n < 7) setKind(Kind.PRECISE);
-            else setKind(Kind.SPICY);
+            Kind[] mythics={Kind.DIGITAL,Kind.PRECISE,Kind.SPICY,Kind.TADPOLE,Kind.BUOYANT};
+            setKind(mythics[getRandom().nextInt(mythics.length)]);
         } else {
             int n = getRandom().nextInt(9990);
-            if (n < 7000) setKind(Kind.BRAVE);
-            else if (n < 9500) setKind(getRandom().nextBoolean() ? Kind.RAGE : Kind.FIRE);
-            else setKind(getRandom().nextBoolean() ? Kind.MUSIC : Kind.DEMON);
+            if (n < 7000) { Kind[] rares={Kind.BRAVE,Kind.BUCKO,Kind.MINER}; setKind(rares[getRandom().nextInt(rares.length)]); }
+            else if (n < 9500) { Kind[] epics={Kind.RAGE,Kind.FIRE,Kind.BUBBLE,Kind.FROSTY,Kind.LUCKY}; setKind(epics[getRandom().nextInt(epics.length)]); }
+            else { Kind[] legendaries={Kind.MUSIC,Kind.DEMON,Kind.DIAMOND,Kind.MEDIC}; setKind(legendaries[getRandom().nextInt(legendaries.length)]); }
         }
         return mythic;
     }
@@ -232,9 +242,9 @@ public final class CompanionBee extends Bee {
                 if (d < best) { best=d; target=e; }
             }
             if (gifted() && tickCount % 40 == 0) particles(ParticleTypes.END_ROD);
-            if (target != null && abilityWait <= 0 && (kind == Kind.PRECISE || kind == Kind.SPICY || kind == Kind.DIGITAL)
+            if (abilityWait <= 0 && (kind.utility() || kind.blue() || (target != null && (kind == Kind.PRECISE || kind == Kind.SPICY || kind == Kind.DIGITAL)))
                     && BeeSpecialAbilities.spawnToken(p, CompanionBee.this)) {
-                abilityWait = kind == Kind.SPICY ? 500 : 400;
+                abilityWait = kind == Kind.SPICY || kind == Kind.BUOYANT ? 500 : kind.blue() ? 300 : kind.utility() ? 600 : 400;
             }
             if (abilityWait <= 0 && kind == Kind.BASIC && p.getHealth() < p.getMaxHealth()) {
                 p.heal(1.0F);

@@ -1,0 +1,21 @@
+package com.example.coconutbackpack;
+import java.util.List;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.*;
+import net.minecraft.world.level.Level;
+public final class DiamondMaskItem extends ArmorItem {
+    public DiamondMaskItem(ArmorMaterial material, Type type, Properties properties) { super(material,type,properties); }
+    @Override public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
+        return "coconutbackpack:textures/models/armor/diamond_mask_layer_1.png";
+    }
+    @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
+        super.appendHoverText(stack,level,tooltip,flag);
+        tooltip.add(Component.literal("Water breathing while worn; pets +15% damage").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Pop Star: collect 10 bubbles; lasts 15s").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Pop Star: +20% pet damage, +15% player damage to slowed enemies").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Cooldown: 60s after Pop Star").withStyle(ChatFormatting.GRAY));
+    }
+}
