@@ -1,5 +1,7 @@
 {
   "item.coconutbackpack.coconut_backpack": "Coconut Backpack",
   "item.coconutbackpack.demon_mask": "Demon Mask",
-  "item.coconutbackpack.dark_scythe": "Dark Scythe"
+  "item.coconutbackpack.dark_scythe": "Dark Scythe",
+  "item.coconutbackpack.royal_jelly": "Royal Jelly",
+  "entity.coconutbackpack.companion_bee": "Companion Bee"
 }

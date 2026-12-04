@@ -94,8 +94,7 @@ public final class DemonMaskEvents {
                     state.queued = true;
                 }
             }
-        } else if (event.getSource().getEntity() instanceof TamableAnimal pet && pet.isTame()
-                && pet.getOwner() instanceof ServerPlayer owner && wears(owner)) {
+        } else if (BeeCompanionEvents.ownerOf(event.getSource().getEntity()) instanceof ServerPlayer owner && wears(owner)) {
             event.setAmount(event.getAmount() * 2.0F);
         }
     }

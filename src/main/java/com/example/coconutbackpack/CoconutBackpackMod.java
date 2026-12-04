@@ -2,6 +2,9 @@ package com.example.coconutbackpack;
 
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.crafting.Ingredient;
@@ -23,6 +26,13 @@ import net.minecraft.resources.ResourceLocation;
 public class CoconutBackpackMod {
     public static final String MODID = "coconutbackpack";
     public static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, MODID);
+
+    public static final DeferredRegister<EntityType<?>> ENTITIES = DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, MODID);
+    public static final RegistryObject<EntityType<CompanionBee>> COMPANION_BEE = ENTITIES.register("companion_bee",
+            () -> EntityType.Builder.<CompanionBee>of(CompanionBee::new, MobCategory.CREATURE)
+                    .sized(0.7F, 0.6F).clientTrackingRange(8).build(MODID + ":companion_bee"));
+    public static final RegistryObject<Item> ROYAL_JELLY = ITEMS.register("royal_jelly",
+            () -> new Item(new Item.Properties()));
 
     public static final ArmorMaterial COCONUT_MATERIAL = new ArmorMaterial() {
         @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 455 : 0; }
@@ -60,11 +70,18 @@ public class CoconutBackpackMod {
     public CoconutBackpackMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
+        ENTITIES.register(modBus);
+        modBus.addListener(this::attributes);
         AbilityHudNetwork.register();
         modBus.addListener(this::addCreative);
     }
 
+    private void attributes(EntityAttributeCreationEvent event) {
+        event.put(COMPANION_BEE.get(), CompanionBee.createAttributes().build());
+    }
+
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(ROYAL_JELLY);
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(COCONUT_BACKPACK);
             event.accept(DEMON_MASK);

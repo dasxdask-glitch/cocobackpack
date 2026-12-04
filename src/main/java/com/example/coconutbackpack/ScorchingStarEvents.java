@@ -120,8 +120,7 @@ public final class ScorchingStarEvents {
                     } else d.putInt("hits", n);
                 }
             }
-        } else if (event.getSource().getEntity() instanceof TamableAnimal pet && pet.isTame()
-                && pet.getOwner() instanceof ServerPlayer owner && active(owner) > 0) {
+        } else if (BeeCompanionEvents.ownerOf(event.getSource().getEntity()) instanceof ServerPlayer owner && active(owner) > 0) {
             event.setAmount(event.getAmount() * 1.5F);
         }
     }
