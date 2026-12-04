@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 jobs:
   build:
@@ -29,6 +30,9 @@ jobs:
       - name: Build mod
         run: gradle --no-daemon build
 
+      - name: Inspect JAR contents
+        run: python3 .github/scripts/check_mod_archive.py build/libs/*.jar
+
       - name: Scan compiled JAR with ClamAV
         run: |
           sudo apt-get update
@@ -39,8 +43,24 @@ jobs:
           sha256sum build/libs/*.jar
 
       - name: Upload mod JAR
+        id: upload
         uses: actions/upload-artifact@v4
         with:
           name: coconut-backpack-forge-1.20.1
           path: build/libs/*.jar
           if-no-files-found: error
+
+      - name: Verify and scan the exact uploaded ZIP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_ID: ${{ steps.upload.outputs.artifact-id }}
+        run: |
+          set -euo pipefail
+          curl --fail --silent --show-error --location \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT_ID/zip" \
+            -o /tmp/uploaded-mod.zip
+          python3 .github/scripts/check_mod_archive.py build/libs/*.jar --artifact /tmp/uploaded-mod.zip
+          clamscan --infected /tmp/uploaded-mod.zip
+          sha256sum /tmp/uploaded-mod.zip
