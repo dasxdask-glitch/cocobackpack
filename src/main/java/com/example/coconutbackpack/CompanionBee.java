@@ -235,8 +235,7 @@ public final class CompanionBee extends Bee {
                 particles(ParticleTypes.HEART);
             }
             if (kind == Kind.MUSIC && abilityWait <= 0) {
-                p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
-                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0));
+                BeeSpecialAbilities.musicBuff(p);
                 abilityWait = 300;
                 particles(ParticleTypes.NOTE);
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.4F);

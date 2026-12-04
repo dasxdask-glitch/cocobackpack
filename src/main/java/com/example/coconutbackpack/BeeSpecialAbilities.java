@@ -29,13 +29,16 @@ import net.minecraftforge.fml.common.Mod;
 public final class BeeSpecialAbilities {
     private static final UUID SPEED = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f8810f");
     private static final UUID HEALTH = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88110");
+    private static final UUID MUSIC_ATTACK = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88111");
+    private static final UUID MUSIC_SPEED = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88112");
+    private static final Map<UUID, Long> MUSIC = new HashMap<>();
     private static final Map<UUID, EnumMap<CompanionBee.Kind, Token>> TOKENS = new HashMap<>();
     private static final Map<UUID, Targets> TARGETS = new HashMap<>();
     private static final Map<UUID, Long> FOCUS = new HashMap<>(), SPICY = new HashMap<>(), DIGITAL = new HashMap<>();
     private record Token(ResourceKey<Level> dimension, Vec3 point, UUID bee, long end) {}
     private record Targets(ResourceKey<Level> dimension, List<Vec3> points, int next, long end) {}
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
-    private static boolean active(Map<UUID,Long> map, ServerPlayer p) { return map.getOrDefault(p.getUUID(),0L)>now(p); }
+    private static boolean active(Map<UUID,Long> map, ServerPlayer p) { return !BeeOwnershipData.get(p.serverLevel()).recalled(p.getUUID()) && map.getOrDefault(p.getUUID(),0L)>now(p); }
     private static EnumSet<CompanionBee.Kind> gifted(ServerPlayer p) {
         EnumSet<CompanionBee.Kind> kinds=EnumSet.noneOf(CompanionBee.Kind.class);
         BeeOwnershipData data=BeeOwnershipData.get(p.serverLevel());
@@ -75,6 +78,7 @@ public final class BeeSpecialAbilities {
     }
 
     public static boolean spawnToken(ServerPlayer p, CompanionBee bee) {
+        if (BeeOwnershipData.get(p.serverLevel()).recalled(p.getUUID())) return false;
         var map=TOKENS.computeIfAbsent(p.getUUID(),k->new EnumMap<>(CompanionBee.Kind.class));
         if(map.containsKey(bee.kind())) return false;
         if(bee.kind()==CompanionBee.Kind.PRECISE && (TARGETS.containsKey(p.getUUID()) || active(FOCUS,p))) return false;
@@ -121,6 +125,46 @@ public final class BeeSpecialAbilities {
         }
     }
 
+    private static void modifier(ServerPlayer p, net.minecraft.world.entity.ai.attributes.Attribute attr,
+                                 UUID id, String label, double amount, AttributeModifier.Operation operation, boolean enabled) {
+        var instance = p.getAttribute(attr);
+        if (instance == null) return;
+        if (enabled) {
+            if (instance.getModifier(id) == null) instance.addTransientModifier(new AttributeModifier(id,label,amount,operation));
+        } else if (instance.getModifier(id) != null) instance.removeModifier(id);
+    }
+
+    private static void updateMusic(ServerPlayer p) {
+        boolean enabled = p.isAlive() && active(MUSIC,p);
+        modifier(p, Attributes.ATTACK_DAMAGE, MUSIC_ATTACK, "Music Bee Strength", 3.0,
+                AttributeModifier.Operation.ADDITION, enabled && !p.hasEffect(MobEffects.DAMAGE_BOOST));
+        modifier(p, Attributes.MOVEMENT_SPEED, MUSIC_SPEED, "Music Bee Speed", 0.20,
+                AttributeModifier.Operation.MULTIPLY_TOTAL, enabled && !p.hasEffect(MobEffects.MOVEMENT_SPEED));
+        if (!enabled) MUSIC.remove(p.getUUID());
+    }
+
+    public static void musicBuff(ServerPlayer p) {
+        if (BeeOwnershipData.get(p.serverLevel()).recalled(p.getUUID())) return;
+        MUSIC.put(p.getUUID(), now(p)+100);
+        updateMusic(p);
+    }
+
+    public static void refreshGifted(ServerPlayer p) {
+        var kinds = p.isAlive() ? gifted(p) : EnumSet.noneOf(CompanionBee.Kind.class);
+        modifier(p, Attributes.MOVEMENT_SPEED, SPEED, "Gifted Music Bee", 0.02,
+                AttributeModifier.Operation.MULTIPLY_TOTAL, kinds.contains(CompanionBee.Kind.MUSIC));
+        modifier(p, Attributes.MAX_HEALTH, HEALTH, "Gifted Basic Bee", 2,
+                AttributeModifier.Operation.ADDITION, kinds.contains(CompanionBee.Kind.BASIC));
+        if (p.getHealth()>p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+    }
+
+    public static void recall(ServerPlayer p) {
+        clear(p.getUUID());
+        MUSIC.remove(p.getUUID());
+        updateMusic(p);
+        refreshGifted(p);
+    }
+
     @SubscribeEvent
     public static void onTick(TickEvent.PlayerTickEvent event) {
         if(event.phase!=TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
@@ -128,27 +172,11 @@ public final class BeeSpecialAbilities {
         long t=now(p);
         ServerLevel level=p.serverLevel();
         if(!p.isAlive() || BeeOwnershipData.get(level).recalled(id)) {
-            clear(id);
+            recall(p);
+            return;
         }
-        if(p.tickCount%20==0) {
-            var kinds=gifted(p);
-            var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
-            if(speed!=null) {
-                if(kinds.contains(CompanionBee.Kind.MUSIC)) {
-                    if(speed.getModifier(SPEED)==null) speed.addTransientModifier(new AttributeModifier(SPEED,"Gifted Music Bee",0.02,AttributeModifier.Operation.MULTIPLY_TOTAL));
-                } else speed.removeModifier(SPEED);
-            }
-            var health=p.getAttribute(Attributes.MAX_HEALTH);
-            if(health!=null) {
-                if(kinds.contains(CompanionBee.Kind.BASIC)) {
-                    if(health.getModifier(HEALTH)==null) health.addTransientModifier(new AttributeModifier(HEALTH,"Gifted Basic Bee",2,AttributeModifier.Operation.ADDITION));
-                } else if(health.getModifier(HEALTH)!=null) {
-                    health.removeModifier(HEALTH);
-                    if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
-                }
-            }
-        }
-        if(!p.isAlive())return;
+        updateMusic(p);
+        if(p.tickCount%20==0) refreshGifted(p);
         var tokens=TOKENS.get(id);
         if(tokens!=null) {
             var iter=tokens.entrySet().iterator();
@@ -219,5 +247,9 @@ public final class BeeSpecialAbilities {
         }
     }
     private static void clear(UUID id) {TOKENS.remove(id);TARGETS.remove(id);FOCUS.remove(id);SPICY.remove(id);DIGITAL.remove(id);}
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){clear(e.getEntity().getUUID());}
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
+        clear(e.getEntity().getUUID());
+        MUSIC.remove(e.getEntity().getUUID());
+        if(e.getEntity() instanceof ServerPlayer p) updateMusic(p);
+    }
 }

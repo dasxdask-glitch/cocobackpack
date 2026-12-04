@@ -30,6 +30,7 @@ public final class PortableHiveItem extends Item {
             UUID owner = p.getUUID();
             if (!data.recalled(owner) && data.stored(owner).isEmpty()) {
                 data.setRecalled(owner, true);
+                BeeSpecialAbilities.recall(p);
                 for (ServerLevel world : p.getServer().getAllLevels()) {
                     for (UUID id : data.ids(owner)) {
                         Entity e = world.getEntity(id);
@@ -62,6 +63,7 @@ public final class PortableHiveItem extends Item {
                     }
                     if (spawned) { data.unstore(owner, entry.getKey()); released++; }
                 }
+                BeeSpecialAbilities.refreshGifted(p);
                 p.displayClientMessage(Component.literal("Hive: " + released + " released, " + data.stored(owner).size() + " stored"), true);
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
             }
@@ -72,6 +74,7 @@ public final class PortableHiveItem extends Item {
 
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         tooltip.add(Component.literal("Right-click to recall or release your bees.").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Bee buffs are disabled while recalled.").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Storage is linked to your player, not the item.").withStyle(ChatFormatting.GRAY));
     }
 }
