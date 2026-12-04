@@ -37,7 +37,7 @@ public final class DemonMaskEvents {
     private static final double IGNITION_RADIUS = 10.0;
     private static final int ABILITY_TICKS = 160; // 8 seconds
     private static final int BURN_SECONDS = 8;
-    private static final int COOLDOWN_TICKS = 300; // 15 seconds after Fire X ends
+    private static final int COOLDOWN_TICKS = 600; // 30 seconds after Fire X ends
     private static final SoundEvent[] SOUNDS = {
         SoundEvents.BLAZE_AMBIENT, SoundEvents.BLAZE_HURT,
         SoundEvents.BLAZE_SHOOT, SoundEvents.BLAZE_SHOOT, SoundEvents.BLAZE_AMBIENT
