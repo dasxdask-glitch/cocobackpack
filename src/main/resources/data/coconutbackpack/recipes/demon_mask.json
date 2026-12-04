@@ -3,7 +3,7 @@
   "pattern": [
     "BNB",
     "MHM",
-    " R "
+    "RNR"
   ],
   "key": {
     "B": {
@@ -16,7 +16,7 @@
       "item": "minecraft:magma_cream"
     },
     "H": {
-      "item": "minecraft:diamond_helmet"
+      "item": "minecraft:netherite_helmet"
     },
     "R": {
       "item": "minecraft:redstone_block"

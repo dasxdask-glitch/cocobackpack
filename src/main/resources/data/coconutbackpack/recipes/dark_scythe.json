@@ -3,7 +3,7 @@
   "pattern": [
     "NNB",
     " BS",
-    " S "
+    " D "
   ],
   "key": {
     "N": {
@@ -13,7 +13,10 @@
       "item": "minecraft:blaze_rod"
     },
     "S": {
-      "item": "minecraft:diamond"
+      "item": "minecraft:netherite_sword"
+    },
+    "D": {
+      "item": "minecraft:diamond_block"
     }
   },
   "result": {

@@ -38,14 +38,14 @@ public class CoconutBackpackMod {
             () -> new PortableHiveItem(new Item.Properties().stacksTo(1)));
 
     public static final ArmorMaterial COCONUT_MATERIAL = new ArmorMaterial() {
-        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 455 : 0; }
-        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 9 : 0; }
-        @Override public int getEnchantmentValue() { return 12; }
+        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 820 : 0; }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 10 : 0; }
+        @Override public int getEnchantmentValue() { return 18; }
         @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_LEATHER; }
-        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BROWN_DYE); }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BROWN_DYE, net.minecraft.world.item.Items.NETHERITE_INGOT); }
         @Override public String getName() { return MODID + ":coconut"; }
-        @Override public float getToughness() { return 3.0F; }
-        @Override public float getKnockbackResistance() { return 0.05F; }
+        @Override public float getToughness() { return 4.0F; }
+        @Override public float getKnockbackResistance() { return 0.12F; }
     };
 
     public static final RegistryObject<Item> COCONUT_BACKPACK = ITEMS.register("coconut_backpack",
@@ -53,14 +53,14 @@ public class CoconutBackpackMod {
                     new Item.Properties().stacksTo(1).fireResistant()));
 
     public static final ArmorMaterial DEMON_MATERIAL = new ArmorMaterial() {
-        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.HELMET ? 407 : 0; }
-        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.HELMET ? 3 : 0; }
-        @Override public int getEnchantmentValue() { return 12; }
+        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.HELMET ? 650 : 0; }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.HELMET ? 4 : 0; }
+        @Override public int getEnchantmentValue() { return 18; }
         @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_NETHERITE; }
-        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BLAZE_POWDER); }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BLAZE_POWDER, net.minecraft.world.item.Items.NETHERITE_INGOT); }
         @Override public String getName() { return MODID + ":demon"; }
-        @Override public float getToughness() { return 1.0F; }
-        @Override public float getKnockbackResistance() { return 0.0F; }
+        @Override public float getToughness() { return 4.0F; }
+        @Override public float getKnockbackResistance() { return 0.12F; }
     };
 
     public static final RegistryObject<Item> DEMON_MASK = ITEMS.register("demon_mask",
@@ -71,14 +71,14 @@ public class CoconutBackpackMod {
             () -> new DarkScytheItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     public static final ArmorMaterial FIRE_BOOTS_MATERIAL = new ArmorMaterial() {
-        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.BOOTS ? 429 : 0; }
-        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.BOOTS ? 3 : 0; }
-        @Override public int getEnchantmentValue() { return 12; }
+        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.BOOTS ? 700 : 0; }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.BOOTS ? 4 : 0; }
+        @Override public int getEnchantmentValue() { return 18; }
         @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_NETHERITE; }
-        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BLAZE_POWDER); }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BLAZE_POWDER, net.minecraft.world.item.Items.NETHERITE_INGOT); }
         @Override public String getName() { return MODID + ":fire_boots"; }
-        @Override public float getToughness() { return 1.0F; }
-        @Override public float getKnockbackResistance() { return 0.0F; }
+        @Override public float getToughness() { return 4.0F; }
+        @Override public float getKnockbackResistance() { return 0.12F; }
     };
 
     public static final RegistryObject<Item> FIRE_BOOTS = ITEMS.register("fire_boots",
@@ -86,38 +86,38 @@ public class CoconutBackpackMod {
                     new Item.Properties().stacksTo(1).fireResistant()));
 
     public static final ArmorMaterial BELT_MATERIAL = new ArmorMaterial() {
-        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.LEGGINGS ? 555 : 0; }
-        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.LEGGINGS ? 6 : 0; }
-        @Override public int getEnchantmentValue() { return 12; }
+        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.LEGGINGS ? 790 : 0; }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.LEGGINGS ? 7 : 0; }
+        @Override public int getEnchantmentValue() { return 18; }
         @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_LEATHER; }
-        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.HONEYCOMB); }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.HONEYCOMB, net.minecraft.world.item.Items.NETHERITE_INGOT); }
         @Override public String getName() { return MODID + ":coconut_belt"; }
-        @Override public float getToughness() { return 2.0F; }
-        @Override public float getKnockbackResistance() { return 0.0F; }
+        @Override public float getToughness() { return 4.0F; }
+        @Override public float getKnockbackResistance() { return 0.12F; }
     };
     public static final RegistryObject<Item> COCONUT_BELT = ITEMS.register("coconut_belt",
-            () -> new CoconutBeltItem(BELT_MATERIAL, ArmorItem.Type.LEGGINGS, new Item.Properties().stacksTo(1)));
+            () -> new CoconutBeltItem(BELT_MATERIAL, ArmorItem.Type.LEGGINGS, new Item.Properties().stacksTo(1).fireResistant()));
 
     private static ArmorMaterial blueMaterial(String name, ArmorItem.Type slot, int durability) {
         return new ArmorMaterial() {
             @Override public int getDurabilityForType(ArmorItem.Type type) { return type == slot ? durability : 0; }
-            @Override public int getDefenseForType(ArmorItem.Type type) { return type == slot ? 3 : 0; }
-            @Override public int getEnchantmentValue() { return 12; }
+            @Override public int getDefenseForType(ArmorItem.Type type) { return type == slot ? 4 : 0; }
+            @Override public int getEnchantmentValue() { return 18; }
             @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_DIAMOND; }
-            @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.PRISMARINE_CRYSTALS); }
+            @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.PRISMARINE_CRYSTALS, net.minecraft.world.item.Items.NETHERITE_INGOT); }
             @Override public String getName() { return MODID + ":" + name; }
-            @Override public float getToughness() { return 1.0F; }
-            @Override public float getKnockbackResistance() { return 0.0F; }
+            @Override public float getToughness() { return 4.0F; }
+            @Override public float getKnockbackResistance() { return 0.12F; }
         };
     }
     public static final RegistryObject<Item> DIAMOND_MASK = ITEMS.register("diamond_mask",
-            () -> new DiamondMaskItem(blueMaterial("diamond_mask", ArmorItem.Type.HELMET, 407),
-                    ArmorItem.Type.HELMET, new Item.Properties().stacksTo(1)));
+            () -> new DiamondMaskItem(blueMaterial("diamond_mask", ArmorItem.Type.HELMET, 650),
+                    ArmorItem.Type.HELMET, new Item.Properties().stacksTo(1).fireResistant()));
     public static final RegistryObject<Item> BUBBLE_BOOTS = ITEMS.register("bubble_boots",
-            () -> new BubbleBootsItem(blueMaterial("bubble_boots", ArmorItem.Type.BOOTS, 429),
-                    ArmorItem.Type.BOOTS, new Item.Properties().stacksTo(1)));
+            () -> new BubbleBootsItem(blueMaterial("bubble_boots", ArmorItem.Type.BOOTS, 700),
+                    ArmorItem.Type.BOOTS, new Item.Properties().stacksTo(1).fireResistant()));
     public static final RegistryObject<Item> TIDE_POPPER = ITEMS.register("tide_popper",
-            () -> new TidePopperItem(new Item.Properties().stacksTo(1)));
+            () -> new TidePopperItem(new Item.Properties().stacksTo(1).fireResistant()));
 
     private static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> LOOT_MODIFIERS =
             DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);

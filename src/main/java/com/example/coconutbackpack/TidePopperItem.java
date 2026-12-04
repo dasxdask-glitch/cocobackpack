@@ -12,7 +12,7 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 public final class TidePopperItem extends SwordItem {
     public static final int SURGE_COOLDOWN=140;
-    public TidePopperItem(Properties properties) { super(Tiers.DIAMOND,1,-2.6F,properties); }
+    public TidePopperItem(Properties properties) { super(Tiers.NETHERITE,4,-2.6F,properties.durability(3000)); }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack=player.getItemInHand(hand);
         if(player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);

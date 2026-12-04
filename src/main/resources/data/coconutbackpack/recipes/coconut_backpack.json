@@ -3,7 +3,7 @@
   "pattern": [
     "OHO",
     "CDC",
-    "OGO"
+    "NGN"
   ],
   "key": {
     "O": {
@@ -16,7 +16,10 @@
       "item": "minecraft:honeycomb_block"
     },
     "D": {
-      "item": "minecraft:diamond_chestplate"
+      "item": "minecraft:netherite_chestplate"
+    },
+    "N": {
+      "item": "minecraft:netherite_ingot"
     },
     "G": {
       "item": "minecraft:gold_block"

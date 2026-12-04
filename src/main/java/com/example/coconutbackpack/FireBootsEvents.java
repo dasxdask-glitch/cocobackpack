@@ -46,22 +46,30 @@ public final class FireBootsEvents {
         long now = level.getGameTime();
         Vec3 current = p.position();
         if (p.onGround() && !p.isInWater() && (trail.last == null || current.distanceToSqr(trail.last) >= 0.25)) {
-            trail.spots.addLast(new Spot(current, now + 40));
+            trail.spots.addLast(new Spot(current, now + 60));
             trail.last = current;
+            while(trail.spots.size()>48)trail.spots.removeFirst();
         }
         while (!trail.spots.isEmpty() && trail.spots.peekFirst().expires() <= now) trail.spots.removeFirst();
         if (now % 4 != 0) return;
         for (Spot spot : trail.spots) {
             Vec3 v = spot.pos();
-            level.sendParticles(ParticleTypes.FLAME, v.x, v.y + 0.10, v.z, 3, 0.18, 0.08, 0.18, 0.01);
-            AABB area = new AABB(v.x-0.45, v.y-0.1, v.z-0.45, v.x+0.45, v.y+0.9, v.z+0.45);
+            level.sendParticles(ParticleTypes.FLAME, v.x, v.y + 0.10, v.z, 4, 0.24, 0.12, 0.24, 0.01);
+            AABB area = new AABB(v.x-0.65, v.y-0.1, v.z-0.65, v.x+0.65, v.y+1.2, v.z+0.65);
             for (LivingEntity mob : level.getEntitiesOfClass(LivingEntity.class, area,
                     e -> e.isAlive() && e instanceof Enemy && !p.isAlliedTo(e))) {
-                mob.setSecondsOnFire(4);
+                mob.setSecondsOnFire(6);
             }
         }
     }
 
+    @SubscribeEvent
+    public static void damage(net.minecraftforge.event.entity.living.LivingDamageEvent e){
+        if(e.getSource().getEntity() instanceof CompanionBee bee && bee.kind().red()
+           && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p
+           && p.getItemBySlot(EquipmentSlot.FEET).is(CoconutBackpackMod.FIRE_BOOTS.get())
+           && e.getEntity().isOnFire())e.setAmount(e.getAmount()*1.10F);
+    }
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         TRAILS.remove(event.getEntity().getUUID());

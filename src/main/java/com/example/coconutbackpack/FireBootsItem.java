@@ -32,17 +32,17 @@ public final class FireBootsItem extends ArmorItem {
         if (slot != EquipmentSlot.FEET) return base;
         return ImmutableMultimap.<Attribute, AttributeModifier>builder().putAll(base)
                 .put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_ID,
-                        "Fire Boots speed", 0.15, AttributeModifier.Operation.MULTIPLY_TOTAL)).build();
+                        "Fire Boots speed", 0.25, AttributeModifier.Operation.MULTIPLY_TOTAL)).build();
     }
 
     @Override public int getEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
         int base = super.getEnchantmentLevel(stack, enchantment);
-        return enchantment == Enchantments.FIRE_PROTECTION ? Math.max(3, base) : base;
+        return enchantment == Enchantments.FIRE_PROTECTION ? Math.max(4, base) : base;
     }
 
     @Override public Map<Enchantment, Integer> getAllEnchantments(ItemStack stack) {
         Map<Enchantment, Integer> result = new HashMap<>(super.getAllEnchantments(stack));
-        result.merge(Enchantments.FIRE_PROTECTION, 3, Math::max);
+        result.merge(Enchantments.FIRE_PROTECTION, 4, Math::max);
         return result;
     }
 
@@ -52,8 +52,9 @@ public final class FireBootsItem extends ArmorItem {
 
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.literal("Built-in Fire Protection III").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Built-in Fire Protection IV; +25% movement speed").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Red bees: +10% damage to burning enemies").withStyle(ChatFormatting.RED));
         tooltip.add(Component.literal("Flame Trail: always active while walking or running").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Trail lasts 2s and ignites hostile mobs for 4s").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Trail lasts 3s and ignites hostile mobs for 6s").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -1,19 +1,22 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "P P",
+    "PNP",
     "DBD",
-    "H H"
+    "HNH"
   ],
   "key": {
     "P": {
       "item": "minecraft:prismarine_crystals"
     },
+    "N": {
+      "item": "minecraft:netherite_ingot"
+    },
     "D": {
       "item": "minecraft:diamond"
     },
     "B": {
-      "item": "minecraft:diamond_boots"
+      "item": "minecraft:netherite_boots"
     },
     "H": {
       "item": "minecraft:honeycomb_block"

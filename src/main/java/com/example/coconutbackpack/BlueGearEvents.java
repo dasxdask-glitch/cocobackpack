@@ -228,13 +228,13 @@ public final class BlueGearEvents {
         Vec3 prior=LAST.put(id,p.position());
         if(p.getItemBySlot(EquipmentSlot.FEET).is(CoconutBackpackMod.BUBBLE_BOOTS.get())&&prior!=null
                 &&prior.distanceToSqr(p.position())>0.005&&t>=BOOT_READY.getOrDefault(id,0L)){
-            bubble(p,p.position());BOOT_READY.put(id,t+160);
+            bubble(p,p.position());BOOT_READY.put(id,t+80);
         }
         Bubble b=BUBBLES.get(id);
         if(b==null)return;
         if(!b.dimension().equals(p.serverLevel().dimension())||t>=b.expires()){BUBBLES.remove(id);return;}
         if(t-b.born()>=10&&p.position().distanceToSqr(b.point())<=1){
-            BUBBLES.remove(id);slow(p,3,40,0);
+            BUBBLES.remove(id);if(p.getItemBySlot(EquipmentSlot.FEET).is(CoconutBackpackMod.BUBBLE_BOOTS.get())){slow(p,5,80,1);ring(p.serverLevel(),p.position(),5);}else slow(p,3,40,0);
             p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,0.5F,1.6F);
         }else if(t%8==0)bubbleVisual(p.serverLevel(),b.point(),t,0.48);
     }
@@ -248,8 +248,10 @@ public final class BlueGearEvents {
                 if(e.getSource().getDirectEntity()==p&&p.getMainHandItem().is(CoconutBackpackMod.TIDE_POPPER.get()))mult*=1.85F;
             }
             e.setAmount(e.getAmount()*mult);
-        }else if(attacker instanceof CompanionBee bee&&bee.kind().blue()&&BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p&&mask(p)){
-            e.setAmount(e.getAmount()*1.15F*(star(p)?1.10F:1F));
+        }else if(attacker instanceof CompanionBee bee&&bee.kind().blue()&&BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p){
+            float bonus=mask(p)?1.15F*(star(p)?1.10F:1F):1F;
+            if(p.getItemBySlot(EquipmentSlot.FEET).is(CoconutBackpackMod.BUBBLE_BOOTS.get())&&e.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))bonus*=1.10F;
+            e.setAmount(e.getAmount()*bonus);
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){

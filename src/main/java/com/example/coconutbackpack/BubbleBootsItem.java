@@ -32,7 +32,7 @@ public final class BubbleBootsItem extends ArmorItem {
         if (slot != EquipmentSlot.FEET) return base;
         return ImmutableMultimap.<Attribute, AttributeModifier>builder().putAll(base)
                 .put(Attributes.MOVEMENT_SPEED, new AttributeModifier(SPEED_ID,
-                        "Bubble Boots speed", 0.10, AttributeModifier.Operation.MULTIPLY_TOTAL)).build();
+                        "Bubble Boots speed", 0.25, AttributeModifier.Operation.MULTIPLY_TOTAL)).build();
     }
 
     @Override public int getEnchantmentLevel(ItemStack stack, Enchantment enchantment) {
@@ -52,8 +52,9 @@ public final class BubbleBootsItem extends ArmorItem {
 
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
-        tooltip.add(Component.literal("Built-in Depth Strider III").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Bubble Trail: walking creates a collectible bubble every 8s").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Collect bubbles to slow nearby monsters and charge Pop Star").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Built-in Depth Strider III; +25% movement speed").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Blue bees: +10% damage to slowed enemies").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Bubble Trail: walking creates a collectible bubble every 4s").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Collect bubbles: Slowness II in 5 blocks for 4s").withStyle(ChatFormatting.GRAY));
     }
 }

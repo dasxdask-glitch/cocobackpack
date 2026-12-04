@@ -1,13 +1,13 @@
 {
   "type": "minecraft:crafting_shaped",
   "pattern": [
-    "DCD",
+    "NCN",
     " P ",
     " S "
   ],
   "key": {
-    "D": {
-      "item": "minecraft:diamond_block"
+    "N": {
+      "item": "minecraft:netherite_ingot"
     },
     "C": {
       "item": "minecraft:heart_of_the_sea"
@@ -16,7 +16,7 @@
       "item": "minecraft:prismarine_shard"
     },
     "S": {
-      "item": "minecraft:blaze_rod"
+      "item": "minecraft:netherite_sword"
     }
   },
   "result": {

@@ -17,9 +17,9 @@ import net.minecraft.world.level.Level;
 
 public final class DarkScytheItem extends SwordItem {
     public DarkScytheItem(Properties properties) {
-        // Base player attack 1 + diamond tier 3 + bonus 1 = 5.
+        // Endgame base player attack: 1 + netherite tier 4 + bonus 4 = 9.
         // Base player attack speed 4 - 2.6 = 1.4.
-        super(Tiers.DIAMOND, 1, -2.6F, properties);
+        super(Tiers.NETHERITE, 4, -2.6F, properties.durability(3000));
     }
 
     @Override
