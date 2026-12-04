@@ -26,39 +26,55 @@ import net.minecraft.world.phys.Vec3;
 
 public final class CompanionBee extends Bee {
     public enum Kind {
-        BASIC("Basic Bee", "Basic", 10, 2),
+        BASIC("Basic Bee", "Common", 10, 2),
         BRAVE("Brave Bee", "Rare", 12, 4),
         RAGE("Rage Bee", "Epic", 14, 4),
         FIRE("Fire Bee", "Epic", 14, 4),
         MUSIC("Music Bee", "Legendary", 18, 5),
-        DIGITAL("Digital Bee", "Mythic", 24, 7),
+        DIGITAL("Digital Bee", "Event", 24, 7),
         DEMON("Demon Bee", "Legendary", 20, 6),
         PRECISE("Precise Bee", "Mythic", 24, 7),
         SPICY("Spicy Bee", "Mythic", 26, 7),
-        BUCKO("Bucko Bee", "Rare", 12, 4),
+        BUCKO("Bucko Bee", "Epic", 12, 4),
         BUBBLE("Bubble Bee", "Epic", 14, 4),
         FROSTY("Frosty Bee", "Epic", 14, 4),
         DIAMOND("Diamond Bee", "Legendary", 20, 6),
         TADPOLE("Tadpole Bee", "Mythic", 24, 6),
         BUOYANT("Buoyant Bee", "Mythic", 26, 7),
-        LUCKY("Lucky Bee", "Epic", 14, 3),
-        MEDIC("Medic Bee", "Legendary", 18, 3),
-        MINER("Miner Bee", "Rare", 12, 3),
+        BABY("Baby Bee", "Legendary", 14, 1),
+        PUPPY("Puppy Bee", "Event", 18, 3),
+        FESTIVE("Festive Bee", "Event", 12, 3),
         HASTY("Hasty Bee", "Rare", 12, 3),
         LOOKER("Looker Bee", "Rare", 12, 3),
         STUBBORN("Stubborn Bee", "Rare", 16, 3),
-        BOMBER("Bomber Bee", "Epic", 14, 4),
+        BOMBER("Bomber Bee", "Rare", 14, 4),
         CARPENTER("Carpenter Bee", "Legendary", 18, 4),
         NINJA("Ninja Bee", "Legendary", 18, 5),
         SHY("Shy Bee", "Legendary", 18, 4),
         VECTOR("Vector Bee", "Mythic", 24, 6),
         FUZZY("Fuzzy Bee", "Mythic", 26, 5),
-        PROSPECTOR("Prospector Bee", "Legendary", 18, 3),
-        COURIER("Courier Bee", "Epic", 14, 3),
-        GUARDIAN("Guardian Bee", "Epic", 20, 3);
+        HONEY("Honey Bee", "Epic", 18, 3),
+        SHOCKED("Shocked Bee", "Epic", 14, 3),
+        BUMBLE("Bumble Bee", "Rare", 20, 3),
+        COOL("Cool Bee", "Rare", 12, 3),
+        RAD("Rad Bee", "Rare", 12, 3),
+        RASCAL("Rascal Bee", "Rare", 12, 4),
+        COMMANDER("Commander Bee", "Epic", 16, 4),
+        DEMO("Demo Bee", "Epic", 14, 4),
+        EXHAUSTED("Exhausted Bee", "Epic", 14, 3),
+        RILEY("Riley Bee", "Epic", 14, 4),
+        LION("Lion Bee", "Legendary", 22, 6),
+        BEAR("Bear Bee", "Event", 22, 4),
+        COBALT("Cobalt Bee", "Event", 20, 5),
+        CRIMSON("Crimson Bee", "Event", 20, 5),
+        GUMMY("Gummy Bee", "Event", 20, 4),
+        PHOTON("Photon Bee", "Event", 20, 4),
+        TABBY("Tabby Bee", "Event", 22, 5),
+        VICIOUS("Vicious Bee", "Event", 24, 6),
+        WINDY("Windy Bee", "Event", 20, 4);
 
-        public boolean blue() { return this==BUCKO || this==BUBBLE || this==FROSTY || this==DIAMOND || this==TADPOLE || this==BUOYANT; }
-        public boolean utility() { return this==LUCKY || this==MEDIC || this==MINER || ordinal()>=HASTY.ordinal(); }
+        public boolean blue() { return this==BUCKO || this==BUBBLE || this==FROSTY || this==DIAMOND || this==TADPOLE || this==BUOYANT || this==COOL || this==COBALT; }
+        public boolean utility() { return this==BABY || this==PUPPY || this==FESTIVE || ordinal()>=HASTY.ordinal(); }
 
         final String label, rarity;
         final double health;
@@ -142,19 +158,22 @@ public final class CompanionBee extends Bee {
     }
 
     public boolean reroll(int mythicBasisPoints) {
-        entityData.set(GIFTED, false);
-        abilityWait = 0;
-        boolean mythic = getRandom().nextInt(10000) < mythicBasisPoints;
-        if (mythic) {
-            Kind[] mythics={Kind.DIGITAL,Kind.PRECISE,Kind.SPICY,Kind.TADPOLE,Kind.BUOYANT,Kind.VECTOR,Kind.FUZZY};
-            setKind(mythics[getRandom().nextInt(mythics.length)]);
-        } else {
-            int n = getRandom().nextInt(9990);
-            if (n < 7000) { Kind[] rares={Kind.BRAVE,Kind.BUCKO,Kind.MINER,Kind.HASTY,Kind.LOOKER,Kind.STUBBORN}; setKind(rares[getRandom().nextInt(rares.length)]); }
-            else if (n < 9500) { Kind[] epics={Kind.RAGE,Kind.FIRE,Kind.BUBBLE,Kind.FROSTY,Kind.LUCKY,Kind.BOMBER,Kind.COURIER,Kind.GUARDIAN}; setKind(epics[getRandom().nextInt(epics.length)]); }
-            else { Kind[] legendaries={Kind.MUSIC,Kind.DEMON,Kind.DIAMOND,Kind.MEDIC,Kind.CARPENTER,Kind.NINJA,Kind.SHY,Kind.PROSPECTOR}; setKind(legendaries[getRandom().nextInt(legendaries.length)]); }
-        }
+        entityData.set(GIFTED,false);
+        abilityWait=0;
+        boolean mythic=getRandom().nextInt(10000)<mythicBasisPoints;
+        String rarity=mythic?"Mythic":getRandom().nextInt(9990)<7000?"Rare":"";
+        if(rarity.isEmpty())rarity=getRandom().nextInt(2990)<2500?"Epic":"Legendary";
+        final String selected=rarity;
+        Kind[] pool=java.util.Arrays.stream(Kind.values()).filter(k->k.rarity.equals(selected)).toArray(Kind[]::new);
+        setKind(pool[getRandom().nextInt(pool.length)]);
         return mythic;
+    }
+
+    public void eventBee(Kind next) {
+        if(!next.rarity.equals("Event"))return;
+        entityData.set(GIFTED,false);
+        abilityWait=0;attackWait=0;
+        setKind(next);
     }
 
     private boolean holdStill() {
@@ -166,7 +185,9 @@ public final class CompanionBee extends Bee {
                 || p.getMainHandItem().is(net.minecraft.world.item.Items.HONEYCOMB)
                 || p.getOffhandItem().is(net.minecraft.world.item.Items.HONEYCOMB)
                 || p.getMainHandItem().is(net.minecraft.world.item.Items.DIAMOND)
-                || p.getOffhandItem().is(net.minecraft.world.item.Items.DIAMOND));
+                || p.getOffhandItem().is(net.minecraft.world.item.Items.DIAMOND)
+                || p.getMainHandItem().is(net.minecraft.world.item.Items.NETHER_STAR)
+                || p.getOffhandItem().is(net.minecraft.world.item.Items.NETHER_STAR));
     }
 
     @Override public void tick() {

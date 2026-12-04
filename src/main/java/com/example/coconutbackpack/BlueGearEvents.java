@@ -102,22 +102,22 @@ public final class BlueGearEvents {
     private static void luck(ServerPlayer p,boolean on){
         var attr=p.getAttribute(Attributes.LUCK);
         if(attr==null)return;
-        if(on){if(attr.getModifier(LUCK_ID)==null)attr.addTransientModifier(new AttributeModifier(LUCK_ID,"Lucky Bee token",2,AttributeModifier.Operation.ADDITION));}
+        if(on){if(attr.getModifier(LUCK_ID)==null)attr.addTransientModifier(new AttributeModifier(LUCK_ID,"Baby Bee token",2,AttributeModifier.Operation.ADDITION));}
         else if(attr.getModifier(LUCK_ID)!=null)attr.removeModifier(LUCK_ID);
     }
     public static void recall(ServerPlayer p){LUCK_END.remove(p.getUUID());luck(p,false);}
     public static void beeBubble(ServerPlayer p, CompanionBee.Kind kind){
         int bubbles=1;
         switch(kind){
-            case BUCKO -> slow(p,3,40,0);
+            case BUCKO, COOL, COBALT -> slow(p,3,40,0);
             case BUBBLE -> slow(p,4,60,0);
             case FROSTY -> slow(p,4,80,1);
             case DIAMOND -> {p.heal(1);slow(p,3,60,0);}
             case TADPOLE -> {p.heal(2);slow(p,4,80,0);bubbles=2;}
             case BUOYANT -> {slow(p,6,100,0);bubbles=3;}
-            case LUCKY -> {LUCK_END.put(p.getUUID(),now(p)+200);luck(p,true);p.displayClientMessage(Component.literal("Lucky Bee: Lucky Clover! +2 Luck for 10s"),true);return;}
-            case MEDIC -> {p.heal(3);p.displayClientMessage(Component.literal("Medic Bee: First Aid! +1.5 hearts"),true);return;}
-            case MINER -> {p.giveExperiencePoints(3);p.displayClientMessage(Component.literal("Miner Bee: XP Gem! +3 XP"),true);return;}
+            case BABY -> {LUCK_END.put(p.getUUID(),now(p)+200);luck(p,true);p.displayClientMessage(Component.literal("Baby Bee: Lucky Clover! +2 Luck for 10s"),true);return;}
+            case PUPPY -> {p.heal(3);p.displayClientMessage(Component.literal("Puppy Bee: First Aid! +1.5 hearts"),true);return;}
+            case FESTIVE -> {p.giveExperiencePoints(3);p.displayClientMessage(Component.literal("Festive Bee: XP Gem! +3 XP"),true);return;}
             default -> {return;}
         }
         ring(p.serverLevel(),p.position(),kind==CompanionBee.Kind.BUOYANT?3:1.5);
@@ -127,7 +127,7 @@ public final class BlueGearEvents {
         }
         p.playNotifySound(SoundEvents.PLAYER_SPLASH,SoundSource.PLAYERS,0.5F,1.5F);
         String ability=switch(kind){
-            case BUCKO -> "Cool Breeze";
+            case BUCKO, COOL, COBALT -> "Cool Breeze";
             case BUBBLE -> "Bubble Pop";
             case FROSTY -> "Frost Burst";
             case DIAMOND -> "Diamond Splash";

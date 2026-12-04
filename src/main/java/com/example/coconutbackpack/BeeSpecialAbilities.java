@@ -34,9 +34,9 @@ public final class BeeSpecialAbilities {
     private static final UUID BLUE_ARMOR = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88113");
     private static final UUID BLUE_HEALTH = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88114");
     private static final UUID BLUE_SPEED = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88115");
-    private static final UUID LUCKY = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88116");
-    private static final UUID MEDIC = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88117");
-    private static final UUID MINER = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88118");
+    private static final UUID BABY = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88116");
+    private static final UUID PUPPY = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88117");
+    private static final UUID FESTIVE = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88118");
     private static final UUID MUSIC_ATTACK = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88111");
     private static final UUID MUSIC_SPEED = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88112");
     private static final Map<UUID, Long> MUSIC = new HashMap<>();
@@ -75,9 +75,9 @@ public final class BeeSpecialAbilities {
             case DIAMOND -> "+1 armor";
             case TADPOLE -> "+1 max health";
             case BUOYANT -> "+3% movement speed";
-            case LUCKY -> "+1 luck";
-            case MEDIC -> "+1 max health";
-            case MINER -> "+2% movement speed";
+            case BABY -> "+1 luck";
+            case PUPPY -> "+1 max health";
+            case FESTIVE -> "+2% movement speed";
             default -> ExtraBeeAbilities.bonusLabel(kind);
         };
     }
@@ -161,7 +161,7 @@ public final class BeeSpecialAbilities {
                 DIGITAL.put(p.getUUID(),t+160);
                 p.displayClientMessage(Component.literal("Digital Bee: Glitch Field! +30% pet damage for 8s"),true);
             }
-            case BUCKO, BUBBLE, FROSTY, DIAMOND, TADPOLE, BUOYANT, LUCKY, MEDIC, MINER -> BlueGearEvents.beeBubble(p,kind);
+            case BUCKO, BUBBLE, FROSTY, DIAMOND, TADPOLE, BUOYANT, BABY, PUPPY, FESTIVE, COOL, COBALT -> BlueGearEvents.beeBubble(p,kind);
             default -> ExtraBeeAbilities.activate(p,kind);
         }
     }
@@ -202,9 +202,9 @@ public final class BeeSpecialAbilities {
                 AttributeModifier.Operation.ADDITION, kinds.contains(CompanionBee.Kind.TADPOLE));
         modifier(p, Attributes.MOVEMENT_SPEED, BLUE_SPEED, "Gifted Buoyant Bee", 0.03,
                 AttributeModifier.Operation.MULTIPLY_TOTAL, kinds.contains(CompanionBee.Kind.BUOYANT));
-        modifier(p, Attributes.LUCK, LUCKY, "Gifted Lucky Bee", 1, AttributeModifier.Operation.ADDITION,kinds.contains(CompanionBee.Kind.LUCKY));
-        modifier(p, Attributes.MAX_HEALTH, MEDIC, "Gifted Medic Bee", 1, AttributeModifier.Operation.ADDITION,kinds.contains(CompanionBee.Kind.MEDIC));
-        modifier(p, Attributes.MOVEMENT_SPEED, MINER, "Gifted Miner Bee", 0.02, AttributeModifier.Operation.MULTIPLY_TOTAL,kinds.contains(CompanionBee.Kind.MINER));
+        modifier(p, Attributes.LUCK, BABY, "Gifted Baby Bee", 1, AttributeModifier.Operation.ADDITION,kinds.contains(CompanionBee.Kind.BABY));
+        modifier(p, Attributes.MAX_HEALTH, PUPPY, "Gifted Puppy Bee", 1, AttributeModifier.Operation.ADDITION,kinds.contains(CompanionBee.Kind.PUPPY));
+        modifier(p, Attributes.MOVEMENT_SPEED, FESTIVE, "Gifted Festive Bee", 0.02, AttributeModifier.Operation.MULTIPLY_TOTAL,kinds.contains(CompanionBee.Kind.FESTIVE));
         if (p.getHealth()>p.getMaxHealth()) p.setHealth(p.getMaxHealth());
     }
 
@@ -240,11 +240,11 @@ public final class BeeSpecialAbilities {
                 if(p.position().distanceToSqr(token.point())<=1.0) {pickup(p,e.getKey(),token.bee());CoconutBeltEvents.token(p);iter.remove();continue;}
                 if(t%8==0 && e.getKey().blue()) BlueGearEvents.bubbleVisual(level,token.point(),t,0.55);
                 else if(t%5==0 && !e.getKey().blue()) {
-                    SimpleParticleType type=switch(e.getKey()) {case PRECISE->ParticleTypes.CRIT;case SPICY->ParticleTypes.FLAME;case BUCKO,BUBBLE,FROSTY,DIAMOND,TADPOLE,BUOYANT->ParticleTypes.SPLASH;case LUCKY,MEDIC,MINER->ParticleTypes.HAPPY_VILLAGER;default->ParticleTypes.ELECTRIC_SPARK;};
+                    SimpleParticleType type=switch(e.getKey()) {case PRECISE->ParticleTypes.CRIT;case SPICY->ParticleTypes.FLAME;case BUCKO,BUBBLE,FROSTY,DIAMOND,TADPOLE,BUOYANT->ParticleTypes.SPLASH;case BABY,PUPPY,FESTIVE->ParticleTypes.HAPPY_VILLAGER;default->ParticleTypes.ELECTRIC_SPARK;};
                     var color = switch(e.getKey()) {
                         case PRECISE -> new Vector3f(1,0.2F,0.2F);
                         case SPICY -> new Vector3f(1,0.5F,0.1F);
-                        case LUCKY,MEDIC,MINER,HASTY,LOOKER,STUBBORN,BOMBER,CARPENTER,NINJA,SHY,VECTOR,FUZZY,PROSPECTOR,COURIER,GUARDIAN -> new Vector3f(0.9F,0.9F,0.25F);
+                        case BABY,PUPPY,FESTIVE,HASTY,LOOKER,STUBBORN,BOMBER,CARPENTER,NINJA,SHY,VECTOR,FUZZY,HONEY,SHOCKED,BUMBLE -> new Vector3f(0.9F,0.9F,0.25F);
                         default -> new Vector3f(0.2F,0.8F,1);
                     };
                     var glow = new DustParticleOptions(color,2.2F);

@@ -57,18 +57,12 @@ public final class BeeCompanionEvents {
     }
 
     private static void playHatchSound(ServerPlayer p, CompanionBee.Kind kind) {
-        switch (kind) {
-            case BASIC -> p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS, 0.8F, 1.0F);
-            case BRAVE, BUCKO, MINER, HASTY, LOOKER, STUBBORN -> p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 1.0F, 1.3F);
-            case RAGE, FIRE, BUBBLE, FROSTY, LUCKY, BOMBER, COURIER, GUARDIAN -> {
-                p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
-                p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.65F, 1.5F);
-            }
-            case MUSIC, DEMON, DIAMOND, MEDIC, CARPENTER, NINJA, SHY, PROSPECTOR -> p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.2F);
-            case DIGITAL, PRECISE, SPICY, TADPOLE, BUOYANT, VECTOR, FUZZY -> {
-                p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
-                p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8F, 1.7F);
-            }
+        switch (kind.rarity) {
+            case "Common" -> p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,0.8F,1F);
+            case "Rare" -> p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,1F,1.3F);
+            case "Epic" -> p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.PLAYERS,1F,1.2F);
+            case "Legendary" -> p.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,1F,1.2F);
+            default -> p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE,SoundSource.PLAYERS,1F,1F);
         }
     }
 
@@ -85,7 +79,8 @@ public final class BeeCompanionEvents {
         boolean honeycomb = stack.is(Items.HONEYCOMB);
         boolean jelly = stack.is(CoconutBackpackMod.ROYAL_JELLY.get());
         boolean diamond = stack.is(Items.DIAMOND) && bee instanceof CompanionBee;
-        if (!honeycomb && !jelly && !diamond) return;
+        boolean eventStar=stack.is(Items.NETHER_STAR) && bee instanceof CompanionBee && stack.hasCustomHoverName();
+        if (!honeycomb && !jelly && !diamond && !eventStar) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
@@ -94,6 +89,15 @@ public final class BeeCompanionEvents {
             if (!pet.ownedBy(p)) {
                 p.displayClientMessage(Component.literal("This bee belongs to someone else."), true);
                 return;
+            }
+            if(eventStar){
+                String name=stack.getHoverName().getString().trim();
+                var chosen=java.util.Arrays.stream(CompanionBee.Kind.values()).filter(k->k.rarity.equals("Event")&&k.label.equalsIgnoreCase(name)).findFirst();
+                if(chosen.isEmpty()){p.displayClientMessage(Component.literal("Name the Nether Star after an Event bee in an anvil."),true);return;}
+                if(pet.kind()==chosen.get()){p.displayClientMessage(Component.literal("Already this bee!"),true);return;}
+                pet.eventBee(chosen.get());if(!p.getAbilities().instabuild)stack.shrink(1);
+                playHatchSound(p,pet.kind());p.displayClientMessage(Component.literal("Event Bee: "+pet.kind().label),true);
+                BeeSpecialAbilities.refreshGifted(p);return;
             }
             if (honeycomb) {
                 if (pet.kind() == CompanionBee.Kind.BASIC) {

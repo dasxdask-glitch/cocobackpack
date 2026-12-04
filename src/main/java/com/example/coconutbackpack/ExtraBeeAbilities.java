@@ -45,9 +45,13 @@ public final class ExtraBeeAbilities {
             case SHY -> "+1 luck";
             case VECTOR -> "+10% mining speed";
             case FUZZY -> "+5% mining speed";
-            case PROSPECTOR -> "+1 Fortune on eligible vanilla ores";
-            case COURIER -> "10% fall damage reduction";
-            case GUARDIAN -> "+1 armor toughness";
+            case HONEY -> "+1 Fortune on eligible vanilla ores";
+            case SHOCKED -> "10% fall damage reduction";
+            case BUMBLE -> "+1 armor toughness";
+            case COOL, COBALT -> "+3% mining speed";
+            case RAD, RASCAL, RILEY, CRIMSON, LION, VICIOUS -> "+3% pet damage";
+            case COMMANDER, DEMO, PHOTON -> "+5% mining speed";
+            case EXHAUSTED, BEAR, GUMMY, TABBY, WINDY -> "+3% movement speed";
             default -> "";
         };
     }
@@ -96,9 +100,13 @@ public final class ExtraBeeAbilities {
                 }
                 yield "Pollination! "+grown+" crops grown";
             }
-            case PROSPECTOR -> {start(p,k,300);yield "Fortune Gem! +1 Fortune on ores for 15s";}
-            case COURIER -> {start(p,k,300);yield "Feather Step! Half fall damage for 15s";}
-            case GUARDIAN -> {start(p,k,240);yield "Guardian Shield! +2 armor for 12s";}
+            case HONEY -> {start(p,k,300);yield "Fortune Gem! +1 Fortune on ores for 15s";}
+            case SHOCKED -> {start(p,k,300);yield "Feather Step! Half fall damage for 15s";}
+            case BUMBLE -> {start(p,k,240);yield "Guard! +2 armor for 12s";}
+            case RAD, RASCAL, RILEY, CRIMSON, LION, VICIOUS -> {start(p,k,200);yield "Bee Power! +10% pet damage for 10s";}
+            case COMMANDER, DEMO, PHOTON -> {start(p,k,300);yield "Focus! +20% mining speed for 15s";}
+            case EXHAUSTED -> {p.getFoodData().eat(2,0.2F);yield "Energy! +2 food";}
+            case BEAR, GUMMY, TABBY, WINDY -> {start(p,k,200);yield "Swift Step! +15% movement speed for 10s";}
             default -> "";
         };
         if(label.isEmpty())return;
@@ -113,21 +121,30 @@ public final class ExtraBeeAbilities {
         var g=BeeSpecialAbilities.gifted(p);
         update(p,g);
     }
+    private static boolean groupActive(ServerPlayer p,CompanionBee.Kind... kinds){for(var k:kinds)if(active(p,k))return true;return false;}
+    private static int groupGifted(EnumSet<CompanionBee.Kind> g,CompanionBee.Kind... kinds){int n=0;for(var k:kinds)if(g.contains(k))n++;return n;}
+    private static final UUID NEW_SPEED=UUID.fromString("72a451c0-3012-47a2-8b2e-c75ae0f88110");
+    private static final UUID NEW_GIFT_SPEED=UUID.fromString("72a451c0-3012-47a2-8b2e-c75ae0f88111");
     private static void update(ServerPlayer p,EnumSet<CompanionBee.Kind> g){
         var mult=AttributeModifier.Operation.MULTIPLY_TOTAL;var add=AttributeModifier.Operation.ADDITION;
         mod(p,Attributes.MOVEMENT_SPEED,HASTY,"Hasty Bee",0.15,mult,active(p,CompanionBee.Kind.HASTY));
         mod(p,Attributes.MOVEMENT_SPEED,NINJA,"Ninja Bee",0.20,mult,active(p,CompanionBee.Kind.NINJA));
         mod(p,Attributes.MOVEMENT_SPEED,VECTOR,"Vector Bee",0.10,mult,active(p,CompanionBee.Kind.VECTOR));
-        mod(p,Attributes.ARMOR,GUARD,"Guardian Bee",2,add,active(p,CompanionBee.Kind.GUARDIAN));
+        mod(p,Attributes.ARMOR,GUARD,"Bumble Bee",2,add,active(p,CompanionBee.Kind.BUMBLE));
         mod(p,Attributes.MOVEMENT_SPEED,G_SPEED,"Gifted Hasty Bee",0.03,mult,g.contains(CompanionBee.Kind.HASTY));
         mod(p,Attributes.MOVEMENT_SPEED,G_NINJA,"Gifted Ninja Bee",0.03,mult,g.contains(CompanionBee.Kind.NINJA));
         mod(p,Attributes.ARMOR,G_ARMOR,"Gifted Stubborn Bee",1,add,g.contains(CompanionBee.Kind.STUBBORN));
-        mod(p,Attributes.ARMOR_TOUGHNESS,G_TOUGH,"Gifted Guardian Bee",1,add,g.contains(CompanionBee.Kind.GUARDIAN));
+        mod(p,Attributes.ARMOR_TOUGHNESS,G_TOUGH,"Gifted Bumble Bee",1,add,g.contains(CompanionBee.Kind.BUMBLE));
         mod(p,Attributes.LUCK,G_LUCK,"Gifted Shy Bee",1,add,g.contains(CompanionBee.Kind.SHY));
+        mod(p,Attributes.MOVEMENT_SPEED,NEW_SPEED,"Bee Swift Step",.15,mult,groupActive(p,CompanionBee.Kind.BEAR,CompanionBee.Kind.GUMMY,CompanionBee.Kind.TABBY,CompanionBee.Kind.WINDY));
+        var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
+        if(speed!=null&&speed.getModifier(NEW_GIFT_SPEED)!=null)speed.removeModifier(NEW_GIFT_SPEED);
+        int n=groupGifted(g,CompanionBee.Kind.EXHAUSTED,CompanionBee.Kind.BEAR,CompanionBee.Kind.GUMMY,CompanionBee.Kind.TABBY,CompanionBee.Kind.WINDY);
+        mod(p,Attributes.MOVEMENT_SPEED,NEW_GIFT_SPEED,"Gifted bee speed",.03*n,mult,n>0);
     }
     static void recall(ServerPlayer p){ACTIVE.remove(p.getUUID());update(p,EnumSet.noneOf(CompanionBee.Kind.class));}
     static int fortune(ServerPlayer p){
-        return (active(p,CompanionBee.Kind.PROSPECTOR)?1:0)+(BeeSpecialAbilities.gifted(p).contains(CompanionBee.Kind.PROSPECTOR)?1:0);
+        return (active(p,CompanionBee.Kind.HONEY)?1:0)+(BeeSpecialAbilities.gifted(p).contains(CompanionBee.Kind.HONEY)?1:0);
     }
     static int miningPercent(ServerPlayer p){
         var g=BeeSpecialAbilities.gifted(p);
@@ -137,18 +154,26 @@ public final class ExtraBeeAbilities {
         if(g.contains(CompanionBee.Kind.CARPENTER))bonus+=0.05F;
         if(g.contains(CompanionBee.Kind.VECTOR))bonus+=0.10F;
         if(g.contains(CompanionBee.Kind.FUZZY))bonus+=0.05F;
+        if(groupActive(p,CompanionBee.Kind.COMMANDER,CompanionBee.Kind.DEMO,CompanionBee.Kind.PHOTON))bonus+=.20F;
+        bonus+=.05F*groupGifted(g,CompanionBee.Kind.COMMANDER,CompanionBee.Kind.DEMO,CompanionBee.Kind.PHOTON);
+        bonus+=.03F*groupGifted(g,CompanionBee.Kind.COOL,CompanionBee.Kind.COBALT);
         return Math.round(bonus*100)+CoconutBeltEvents.miningPercent(p);
     }
     @SubscribeEvent public static void mining(PlayerEvent.BreakSpeed e){
         if(e.getEntity() instanceof ServerPlayer p) e.setNewSpeed(e.getNewSpeed()*(1+miningPercent(p)/100F));
     }
     @SubscribeEvent public static void damage(LivingDamageEvent e){
+        if(BeeCompanionEvents.ownerOf(e.getSource().getEntity()) instanceof ServerPlayer owner){
+            float bonus=groupActive(owner,CompanionBee.Kind.RAD,CompanionBee.Kind.RASCAL,CompanionBee.Kind.RILEY,CompanionBee.Kind.CRIMSON,CompanionBee.Kind.LION,CompanionBee.Kind.VICIOUS)?.10F:0;
+            bonus+=.03F*groupGifted(BeeSpecialAbilities.gifted(owner),CompanionBee.Kind.RAD,CompanionBee.Kind.RASCAL,CompanionBee.Kind.RILEY,CompanionBee.Kind.CRIMSON,CompanionBee.Kind.LION,CompanionBee.Kind.VICIOUS);
+            if(bonus>0)e.setAmount(e.getAmount()*(1+bonus));
+        }
         if(e.getEntity() instanceof ServerPlayer p){
             var g=BeeSpecialAbilities.gifted(p);float mult=1;
             if(active(p,CompanionBee.Kind.STUBBORN))mult*=0.85F;
             if(e.getSource().is(DamageTypes.FALL)){
-                if(active(p,CompanionBee.Kind.COURIER))mult*=0.5F;
-                if(g.contains(CompanionBee.Kind.COURIER))mult*=0.9F;
+                if(active(p,CompanionBee.Kind.SHOCKED))mult*=0.5F;
+                if(g.contains(CompanionBee.Kind.SHOCKED))mult*=0.9F;
             }
             if(e.getSource().is(net.minecraft.tags.DamageTypeTags.IS_EXPLOSION)&&g.contains(CompanionBee.Kind.BOMBER))mult*=0.95F;
             e.setAmount(e.getAmount()*mult);
