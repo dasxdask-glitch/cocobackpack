@@ -30,7 +30,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class BlueGearEvents {
     static final int POP_DURATION=400;
     private static final UUID POP_SPEED=UUID.fromString("62a451c0-3012-47a2-8b2e-c75ae0f88111");
-    private static final String COUNT="BluePopCount", END="BluePopEnd", READY="BluePopReady";
+    private static final String COUNT="BluePopTokenCount", END="BluePopEnd", READY="BluePopReady";
     private static final Map<UUID,Bubble> BUBBLES=new HashMap<>();
     private static final Map<UUID,Long> BOOT_READY=new HashMap<>(), LUCK_END=new HashMap<>();
     private static final Map<UUID,Vec3> LAST=new HashMap<>();
@@ -130,18 +130,19 @@ public final class BlueGearEvents {
     static int popCount(ServerPlayer p){return mask(p)?p.getPersistentData().getInt(COUNT):0;}
     static int popActive(ServerPlayer p){return star(p)?(int)Math.max(0,p.getPersistentData().getLong(END)-now(p)):0;}
     static int popCooldown(ServerPlayer p){return (int)Math.max(0,p.getPersistentData().getLong(READY)-Math.max(now(p),p.getPersistentData().getLong(END)));}
-    private static void collect(ServerPlayer p,int amount){
+    static void token(ServerPlayer p, CompanionBee.Kind kind){
+        if(!kind.blue()||!p.isAlive())return;
         if(!mask(p))return;
         var tag=p.getPersistentData();
         long t=now(p);
         if(star(p)||tag.getLong(READY)>t)return;
-        int n=Math.min(10,tag.getInt(COUNT)+amount);
+        int n=Math.min(20,tag.getInt(COUNT)+1);
         tag.putInt(COUNT,n);
-        if(n==10){
+        if(n==20){
             tag.putInt(COUNT,0);tag.putLong(END,t+POP_DURATION);tag.putLong(READY,t+POP_DURATION+1200);
             p.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,0.8F,1.4F);
             p.displayClientMessage(Component.literal("Diamond Mask: Pop Star! (20s)"),true);
-        }else p.displayClientMessage(Component.literal("Diamond Mask: Pop Star "+n+"/10 bubbles"),true);
+        }else p.displayClientMessage(Component.literal("Diamond Mask: Pop Star "+n+"/20 blue tokens"),true);
     }
     private static void luck(ServerPlayer p,boolean on){
         var attr=p.getAttribute(Attributes.LUCK);
@@ -179,8 +180,7 @@ public final class BlueGearEvents {
             case BUOYANT -> "Balloon Pop";
             default -> "Bubble";
         };
-        collect(p,bubbles);
-        p.displayClientMessage(Component.literal(kind.label+": "+ability+" | "+bubbles+" bubble charge"),true);
+        p.displayClientMessage(Component.literal(kind.label+": "+ability+" | "+bubbles+" bubbles"),true);
     }
     private static void bubble(ServerPlayer p,Vec3 v){
         long t=now(p);
@@ -234,7 +234,7 @@ public final class BlueGearEvents {
         if(b==null)return;
         if(!b.dimension().equals(p.serverLevel().dimension())||t>=b.expires()){BUBBLES.remove(id);return;}
         if(t-b.born()>=10&&p.position().distanceToSqr(b.point())<=1){
-            BUBBLES.remove(id);slow(p,3,40,0);collect(p,1);
+            BUBBLES.remove(id);slow(p,3,40,0);
             p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,0.5F,1.6F);
         }else if(t%8==0)bubbleVisual(p.serverLevel(),b.point(),t,0.48);
     }

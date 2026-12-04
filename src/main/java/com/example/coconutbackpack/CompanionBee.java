@@ -348,6 +348,7 @@ public final class CompanionBee extends Bee {
                         abilityWait=200;
                         particles(ParticleTypes.ANGRY_VILLAGER);
                         announce(p, "Rage Strike");
+                        BeeSpecialAbilities.spawnToken(p,CompanionBee.this);
                     }
                     if (kind == Kind.BRAVE && abilityWait <= 0) {
                         damage *= 1.5F;
@@ -364,6 +365,7 @@ public final class CompanionBee extends Bee {
                                 abilityWait = 320;
                                 particles(ParticleTypes.FLAME);
                                 announce(p, kind == Kind.DEMON ? "Infernal Burst" : "Flame Burst");
+                                BeeSpecialAbilities.spawnToken(p,CompanionBee.this);
                             }
                         }
                         if (kind == Kind.DEMON) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));

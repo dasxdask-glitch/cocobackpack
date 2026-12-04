@@ -30,12 +30,10 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID)
 public final class ScorchingStarEvents {
     private static final String KEY = "coconutbackpack_scorching_star";
-    private static final int REQUIRED = 50;
+    static final int REQUIRED = 20;
     private static final int ACTIVE_TICKS = 400;
     private static final int COOLDOWN_TICKS = 6000;
     private static final double RADIUS = 15.0;
-    private static final Map<UUID, Charge> CHARGES = new HashMap<>();
-    private record Charge(int target, int tick) {}
     // Original four-bar, 120 BPM blaze percussion loop.
     private static void playStarBeat(ServerPlayer player, int elapsed) {
         int beat = elapsed % 40;
@@ -77,7 +75,7 @@ public final class ScorchingStarEvents {
         return (int)Math.max(0, d.getLong("readyAt") - Math.max(now(p), d.getLong("activeUntil")));
     }
 
-    public static int hits(ServerPlayer p) { return data(p).getInt("hits"); }
+    public static int hits(ServerPlayer p) { return wears(p)?data(p).getInt("tokens"):0; }
 
     public static int burning(ServerPlayer p) {
         if (active(p) == 0) return 0;
@@ -86,17 +84,18 @@ public final class ScorchingStarEvents {
                         && e.distanceToSqr(p) <= RADIUS * RADIUS).size();
     }
 
-    @SubscribeEvent(priority = EventPriority.LOWEST)
-    public static void onAttack(AttackEntityEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer p)) return;
-        CHARGES.remove(p.getUUID());
-        if (!wears(p) || active(p) > 0 || cooldown(p) > 0) return;
-        var item = p.getMainHandItem().getItem();
-        if (event.getTarget() instanceof LivingEntity
-                && (item instanceof SwordItem || item instanceof AxeItem || item instanceof TridentItem)
-                && p.getAttackStrengthScale(0.5F) >= 1.0F) {
-            CHARGES.put(p.getUUID(), new Charge(event.getTarget().getId(), p.tickCount));
-        }
+    static void token(ServerPlayer p, CompanionBee.Kind kind) {
+        if(!p.isAlive() || !wears(p) || !kind.red() || active(p)>0 || cooldown(p)>0)return;
+        CompoundTag d=data(p);
+        int n=d.getInt("tokens")+1;
+        if(n>=REQUIRED){
+            d.putInt("tokens",0);
+            long end=now(p)+ACTIVE_TICKS;
+            d.putLong("activeUntil",end);
+            d.putLong("readyAt",end+COOLDOWN_TICKS);
+            p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE,45,0,true,false,true));
+            p.displayClientMessage(net.minecraft.network.chat.Component.literal("Scorching Star! (20s)"),true);
+        }else d.putInt("tokens",n);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -104,22 +103,6 @@ public final class ScorchingStarEvents {
         if (event.getEntity().level().isClientSide || event.getAmount() <= 0.0F) return;
         if (event.getSource().getEntity() instanceof ServerPlayer p && wears(p)) {
             if (active(p) > 0) event.setAmount(event.getAmount() * (1.0F + Math.min(15, burning(p)) * 0.02F));
-            Charge c = CHARGES.get(p.getUUID());
-            if (c != null && c.target() == event.getEntity().getId() && c.tick() == p.tickCount
-                    && event.getSource().getDirectEntity() == p && event.getSource().is(DamageTypes.PLAYER_ATTACK)) {
-                CHARGES.remove(p.getUUID());
-                if (active(p) == 0 && cooldown(p) == 0) {
-                    CompoundTag d = data(p);
-                    int n = d.getInt("hits") + 1;
-                    if (n >= REQUIRED) {
-                        d.putInt("hits", 0);
-                        long end = now(p) + ACTIVE_TICKS;
-                        d.putLong("activeUntil", end);
-                        d.putLong("readyAt", end + COOLDOWN_TICKS);
-                        p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 45, 0, true, false, true));
-                    } else d.putInt("hits", n);
-                }
-            }
         } else if (event.getSource().getEntity() instanceof CompanionBee bee && bee.kind().red() && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer owner && active(owner) > 0) {
             event.setAmount(event.getAmount() * 1.15F);
         }
@@ -129,7 +112,7 @@ public final class ScorchingStarEvents {
     public static void onTick(TickEvent.PlayerTickEvent event) {
         if (event.phase != TickEvent.Phase.END || !(event.player instanceof ServerPlayer p) || !p.isAlive()) return;
         if (!wears(p)) {
-            CHARGES.remove(p.getUUID());
+            data(p).putInt("tokens",0);
             return;
         }
         int remaining = active(p);
@@ -166,8 +149,4 @@ public final class ScorchingStarEvents {
         level.sendParticles(ParticleTypes.SMALL_FLAME, p.getX(), y, p.getZ(), 4, 0.17, 0.17, 0.17, 0.01);
     }
 
-    @SubscribeEvent
-    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        CHARGES.remove(event.getEntity().getUUID());
-    }
 }
