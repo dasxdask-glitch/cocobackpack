@@ -245,7 +245,7 @@ public final class BlueGearEvents {
             float mult=1;
             if(e.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN)){
                 if(star(p))mult*=1.05F;
-                if(e.getSource().getDirectEntity()==p&&p.getMainHandItem().is(CoconutBackpackMod.TIDE_POPPER.get()))mult*=1.5F;
+                if(e.getSource().getDirectEntity()==p&&p.getMainHandItem().is(CoconutBackpackMod.TIDE_POPPER.get()))mult*=1.85F;
             }
             e.setAmount(e.getAmount()*mult);
         }else if(attacker instanceof CompanionBee bee&&bee.kind().blue()&&BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p&&mask(p)){

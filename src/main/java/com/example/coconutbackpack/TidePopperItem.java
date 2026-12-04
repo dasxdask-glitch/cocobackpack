@@ -25,7 +25,7 @@ public final class TidePopperItem extends SwordItem {
     }
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack,level,tooltip,flag);
-        tooltip.add(Component.literal("+50% melee damage to slowed targets").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("+85% melee damage to slowed targets").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Right-click: Tide Surge (1.5 damage, 5 blocks, Slowness I 3s)").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Cooldown: 7s; creates a bubble").withStyle(ChatFormatting.GRAY));
     }
