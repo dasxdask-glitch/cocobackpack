@@ -95,6 +95,22 @@ public final class BeeCompanionEvents {
                 p.displayClientMessage(Component.literal("This bee belongs to someone else."), true);
                 return;
             }
+            if (honeycomb) {
+                if (pet.kind() == CompanionBee.Kind.BASIC) {
+                    p.displayClientMessage(Component.literal("This bee is already a Basic Bee."), true);
+                    return;
+                }
+                if (!p.isShiftKeyDown()) {
+                    p.displayClientMessage(Component.literal("Sneak + right-click with honeycomb to reset this bee to Basic (removes gifted status)."), true);
+                    return;
+                }
+                pet.resetToBasic();
+                if (!p.getAbilities().instabuild) stack.shrink(1);
+                playHatchSound(p, pet.kind());
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY()+0.5, pet.getZ(), 12, 0.3,0.3,0.3,0);
+                p.displayClientMessage(Component.literal("Reset to Basic Bee! Mythic pity unchanged."), true);
+                return;
+            }
             if (diamond) {
                 if (pet.gifted()) {
                     p.displayClientMessage(Component.literal("This bee is already gifted!"), true);

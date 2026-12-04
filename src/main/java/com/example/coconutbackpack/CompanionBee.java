@@ -109,6 +109,13 @@ public final class CompanionBee extends Bee {
                 .withStyle(gifted() ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.WHITE));
     }
 
+    public void resetToBasic() {
+        entityData.set(GIFTED, false);
+        abilityWait = 0;
+        attackWait = 0;
+        setKind(Kind.BASIC);
+    }
+
     public boolean reroll(int mythicBasisPoints) {
         entityData.set(GIFTED, false);
         abilityWait = 0;
@@ -132,7 +139,9 @@ public final class CompanionBee extends Bee {
         return p != null && p.level() == level() && p.isAlive() && p.isShiftKeyDown()
                 && distanceToSqr(p) <= 144
                 && (p.getMainHandItem().is(CoconutBackpackMod.ROYAL_JELLY.get())
-                || p.getOffhandItem().is(CoconutBackpackMod.ROYAL_JELLY.get()));
+                || p.getOffhandItem().is(CoconutBackpackMod.ROYAL_JELLY.get())
+                || p.getMainHandItem().is(net.minecraft.world.item.Items.HONEYCOMB)
+                || p.getOffhandItem().is(net.minecraft.world.item.Items.HONEYCOMB));
     }
 
     @Override public void tick() {
