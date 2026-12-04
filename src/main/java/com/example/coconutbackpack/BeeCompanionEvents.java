@@ -64,8 +64,8 @@ public final class BeeCompanionEvents {
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_BELL.value(), SoundSource.PLAYERS, 0.65F, 1.5F);
             }
-            case MUSIC -> p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.2F);
-            case DIGITAL -> {
+            case MUSIC, DEMON -> p.playNotifySound(SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 1.0F, 1.2F);
+            case DIGITAL, PRECISE, SPICY -> {
                 p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1.0F, 1.0F);
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.8F, 1.7F);
             }
@@ -84,7 +84,8 @@ public final class BeeCompanionEvents {
         ItemStack stack = event.getItemStack();
         boolean honeycomb = stack.is(Items.HONEYCOMB);
         boolean jelly = stack.is(CoconutBackpackMod.ROYAL_JELLY.get());
-        if (!honeycomb && !jelly) return;
+        boolean diamond = stack.is(Items.DIAMOND) && bee instanceof CompanionBee;
+        if (!honeycomb && !jelly && !diamond) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if (!(event.getEntity() instanceof ServerPlayer p)) return;
@@ -92,6 +93,20 @@ public final class BeeCompanionEvents {
         if (bee instanceof CompanionBee pet) {
             if (!pet.ownedBy(p)) {
                 p.displayClientMessage(Component.literal("This bee belongs to someone else."), true);
+                return;
+            }
+            if (diamond) {
+                if (pet.gifted()) {
+                    p.displayClientMessage(Component.literal("This bee is already gifted!"), true);
+                    return;
+                }
+                if (!p.getAbilities().instabuild) stack.shrink(1);
+                if (pet.getRandom().nextInt(100) == 0) {
+                    pet.gift();
+                    p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1, 1.25F);
+                    level.sendParticles(ParticleTypes.END_ROD, pet.getX(), pet.getY()+0.4, pet.getZ(), 25, 0.4,0.4,0.4,0.03);
+                    p.displayClientMessage(Component.literal("Gifted " + pet.kind().label + "! " + BeeSpecialAbilities.bonusLabel(pet.kind())), true);
+                } else p.displayClientMessage(Component.literal("Not gifted this time (1% chance)."), true);
                 return;
             }
             if (!jelly) return;

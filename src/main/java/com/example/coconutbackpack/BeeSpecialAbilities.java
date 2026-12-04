@@ -1,0 +1,223 @@
+package com.example.coconutbackpack;
+
+import java.util.*;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.SimpleParticleType;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.event.entity.living.LivingDamageEvent;
+import net.minecraftforge.event.entity.player.PlayerEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+
+@Mod.EventBusSubscriber(modid=CoconutBackpackMod.MODID)
+public final class BeeSpecialAbilities {
+    private static final UUID SPEED = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f8810f");
+    private static final UUID HEALTH = UUID.fromString("32a451c0-3012-47a2-8b2e-c75ae0f88110");
+    private static final Map<UUID, EnumMap<CompanionBee.Kind, Token>> TOKENS = new HashMap<>();
+    private static final Map<UUID, Targets> TARGETS = new HashMap<>();
+    private static final Map<UUID, Long> FOCUS = new HashMap<>(), SPICY = new HashMap<>(), DIGITAL = new HashMap<>();
+    private record Token(ResourceKey<Level> dimension, Vec3 point, UUID bee, long end) {}
+    private record Targets(ResourceKey<Level> dimension, List<Vec3> points, int next, long end) {}
+    private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
+    private static boolean active(Map<UUID,Long> map, ServerPlayer p) { return map.getOrDefault(p.getUUID(),0L)>now(p); }
+    private static EnumSet<CompanionBee.Kind> gifted(ServerPlayer p) {
+        EnumSet<CompanionBee.Kind> kinds=EnumSet.noneOf(CompanionBee.Kind.class);
+        BeeOwnershipData data=BeeOwnershipData.get(p.serverLevel());
+        if (data.recalled(p.getUUID())) return kinds;
+        for (UUID id:data.ids(p.getUUID())) {
+            Entity e=p.serverLevel().getEntity(id);
+            if (e instanceof CompanionBee bee && bee.isAlive() && bee.gifted() && bee.ownedBy(p)) kinds.add(bee.kind());
+        }
+        return kinds;
+    }
+
+    public static String bonusLabel(CompanionBee.Kind kind) {
+        return switch(kind) {
+            case BASIC -> "+2 max health";
+            case BRAVE -> "+10% player damage";
+            case RAGE -> "+10% pet damage";
+            case FIRE -> "+10% player damage to burning enemies";
+            case MUSIC -> "+5% movement speed";
+            case DEMON -> "+15% pet damage to burning enemies";
+            case PRECISE -> "+10% projectile damage";
+            case SPICY -> "+10% pet damage";
+            case DIGITAL -> "+15% player damage to slowed enemies";
+        };
+    }
+
+    private static Vec3 safePoint(ServerPlayer p, double dx, double dz) {
+        ServerLevel level=p.serverLevel();
+        BlockPos origin=BlockPos.containing(p.getX()+dx,p.getY(),p.getZ()+dz);
+        for(int dy=2;dy>=-2;dy--) {
+            BlockPos b=origin.offset(0,dy,0);
+            if (level.getBlockState(b).getCollisionShape(level,b).isEmpty()
+                    && level.getBlockState(b.above()).getCollisionShape(level,b.above()).isEmpty()
+                    && !level.getBlockState(b.below()).getCollisionShape(level,b.below()).isEmpty())
+                return Vec3.atBottomCenterOf(b).add(0,0.2,0);
+        }
+        return p.position().add(0,0.2,0);
+    }
+
+    public static boolean spawnToken(ServerPlayer p, CompanionBee bee) {
+        var map=TOKENS.computeIfAbsent(p.getUUID(),k->new EnumMap<>(CompanionBee.Kind.class));
+        if(map.containsKey(bee.kind())) return false;
+        if(bee.kind()==CompanionBee.Kind.PRECISE && (TARGETS.containsKey(p.getUUID()) || active(FOCUS,p))) return false;
+        if(bee.kind()==CompanionBee.Kind.SPICY && active(SPICY,p)) return false;
+        if(bee.kind()==CompanionBee.Kind.DIGITAL && active(DIGITAL,p)) return false;
+        double angle=p.getRandom().nextDouble()*Math.PI*2;
+        Vec3 pos=safePoint(p,Math.cos(angle)*2.5,Math.sin(angle)*2.5);
+        map.put(bee.kind(),new Token(p.serverLevel().dimension(),pos,bee.getUUID(),now(p)+200));
+        p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,0.6F,1.3F);
+        p.displayClientMessage(Component.literal(bee.kind().label + " ability token!"),true);
+        return true;
+    }
+
+    private static void ring(ServerLevel level, Vec3 pos, SimpleParticleType type, double radius) {
+        for(int i=0;i<16;i++){
+            double a=i*Math.PI/8;
+            level.sendParticles(type,pos.x+radius*Math.cos(a),pos.y+0.12,pos.z+radius*Math.sin(a),1,0,0,0,0);
+        }
+    }
+
+    private static void pickup(ServerPlayer p, CompanionBee.Kind kind) {
+        long t=now(p);
+        p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.PLAYERS,0.9F,1.5F);
+        switch(kind) {
+            case PRECISE -> {
+                List<Vec3> points=new ArrayList<>();
+                double angle=p.getRandom().nextDouble()*Math.PI*2;
+                for(int i=0;i<3;i++) {
+                    double a=angle+i*Math.PI*2/3;
+                    points.add(safePoint(p,Math.cos(a)*4,Math.sin(a)*4));
+                }
+                TARGETS.put(p.getUUID(),new Targets(p.serverLevel().dimension(),points,0,t+240));
+                p.displayClientMessage(Component.literal("Target Practice: collect all 3 targets in order!"),true);
+            }
+            case SPICY -> {
+                SPICY.put(p.getUUID(),t+200);
+                p.displayClientMessage(Component.literal("Spicy Surge! +25% pet damage and flame aura for 10s"),true);
+            }
+            case DIGITAL -> {
+                DIGITAL.put(p.getUUID(),t+160);
+                p.displayClientMessage(Component.literal("Glitch Field! +30% pet damage for 8s"),true);
+            }
+            default -> {}
+        }
+    }
+
+    @SubscribeEvent
+    public static void onTick(TickEvent.PlayerTickEvent event) {
+        if(event.phase!=TickEvent.Phase.END || !(event.player instanceof ServerPlayer p)) return;
+        UUID id=p.getUUID();
+        long t=now(p);
+        ServerLevel level=p.serverLevel();
+        if(!p.isAlive() || BeeOwnershipData.get(level).recalled(id)) {
+            clear(id);
+        }
+        if(p.tickCount%20==0) {
+            var kinds=gifted(p);
+            var speed=p.getAttribute(Attributes.MOVEMENT_SPEED);
+            if(speed!=null) {
+                if(kinds.contains(CompanionBee.Kind.MUSIC)) {
+                    if(speed.getModifier(SPEED)==null) speed.addTransientModifier(new AttributeModifier(SPEED,"Gifted Music Bee",0.05,AttributeModifier.Operation.MULTIPLY_TOTAL));
+                } else speed.removeModifier(SPEED);
+            }
+            var health=p.getAttribute(Attributes.MAX_HEALTH);
+            if(health!=null) {
+                if(kinds.contains(CompanionBee.Kind.BASIC)) {
+                    if(health.getModifier(HEALTH)==null) health.addTransientModifier(new AttributeModifier(HEALTH,"Gifted Basic Bee",2,AttributeModifier.Operation.ADDITION));
+                } else if(health.getModifier(HEALTH)!=null) {
+                    health.removeModifier(HEALTH);
+                    if(p.getHealth()>p.getMaxHealth())p.setHealth(p.getMaxHealth());
+                }
+            }
+        }
+        if(!p.isAlive())return;
+        var tokens=TOKENS.get(id);
+        if(tokens!=null) {
+            var iter=tokens.entrySet().iterator();
+            while(iter.hasNext()) {
+                var e=iter.next(); Token token=e.getValue();
+                Entity source=level.getEntity(token.bee());
+                if(t>=token.end() || !token.dimension().equals(level.dimension()) || !(source instanceof CompanionBee b) || !b.isAlive() || b.kind()!=e.getKey()) {iter.remove();continue;}
+                if(p.position().distanceToSqr(token.point())<=1.0) {pickup(p,e.getKey());iter.remove();continue;}
+                if(t%4==0) {
+                    SimpleParticleType type=switch(e.getKey()) {case PRECISE->ParticleTypes.CRIT;case SPICY->ParticleTypes.FLAME;default->ParticleTypes.ELECTRIC_SPARK;};
+                    ring(level,token.point(),type,0.45);
+                    level.sendParticles(type,token.point().x,token.point().y+0.5,token.point().z,3,0.1,0.15,0.1,0);
+                }
+            }
+            if(tokens.isEmpty())TOKENS.remove(id);
+        }
+        Targets targets=TARGETS.get(id);
+        if(targets!=null) {
+            if(t>=targets.end() || !targets.dimension().equals(level.dimension())) TARGETS.remove(id);
+            else {
+                Vec3 point=targets.points().get(targets.next());
+                if(t%4==0)ring(level,point,ParticleTypes.CRIT,0.85);
+                if(p.position().distanceToSqr(point)<=1.0) {
+                    int n=targets.next()+1;
+                    p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,1,1+n*0.2F);
+                    if(n==3) {
+                        TARGETS.remove(id);FOCUS.put(id,t+200);
+                        p.displayClientMessage(Component.literal("Perfect aim! +50% player damage for 10s"),true);
+                    } else {
+                        TARGETS.put(id,new Targets(targets.dimension(),targets.points(),n,targets.end()));
+                        p.displayClientMessage(Component.literal("Target Practice "+n+"/3"),true);
+                    }
+                }
+            }
+        }
+        if(active(SPICY,p)&&t%10==0) {
+            ring(level,p.position(),ParticleTypes.FLAME,4);
+            for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(4),e->e instanceof Enemy&&e.isAlive()&&e.distanceToSqr(p)<=16))e.setSecondsOnFire(4);
+        }
+        if(active(DIGITAL,p)&&t%10==0) {
+            ring(level,p.position().add(0,0.5,0),ParticleTypes.ELECTRIC_SPARK,6);
+            for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(6),e->e instanceof Enemy&&e.isAlive()&&e.distanceToSqr(p)<=36)){
+                e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,30,1));
+                e.addEffect(new MobEffectInstance(MobEffects.GLOWING,40,0));
+            }
+        }
+    }
+
+    @SubscribeEvent
+    public static void damage(LivingDamageEvent event) {
+        if(event.getEntity().level().isClientSide || event.getAmount()<=0)return;
+        Entity attacker=event.getSource().getEntity();
+        if(attacker instanceof ServerPlayer p){
+            var kinds=gifted(p);
+            float extra=active(FOCUS,p)?0.5F:0;
+            if(kinds.contains(CompanionBee.Kind.BRAVE))extra+=0.1F;
+            if(kinds.contains(CompanionBee.Kind.FIRE)&&event.getEntity().isOnFire())extra+=0.1F;
+            if(kinds.contains(CompanionBee.Kind.PRECISE)&&event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile)extra+=0.1F;
+            if(kinds.contains(CompanionBee.Kind.DIGITAL)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.15F;
+            event.setAmount(event.getAmount()*(1+extra));
+        } else if(BeeCompanionEvents.ownerOf(attacker) instanceof ServerPlayer p){
+            var kinds=gifted(p);
+            float extra=(active(SPICY,p)?0.25F:0)+(active(DIGITAL,p)?0.3F:0);
+            if(kinds.contains(CompanionBee.Kind.RAGE))extra+=0.1F;
+            if(kinds.contains(CompanionBee.Kind.SPICY))extra+=0.1F;
+            if(kinds.contains(CompanionBee.Kind.DEMON)&&event.getEntity().isOnFire())extra+=0.15F;
+            event.setAmount(event.getAmount()*(1+extra));
+        }
+    }
+    private static void clear(UUID id) {TOKENS.remove(id);TARGETS.remove(id);FOCUS.remove(id);SPICY.remove(id);DIGITAL.remove(id);}
+    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){clear(e.getEntity().getUUID());}
+}

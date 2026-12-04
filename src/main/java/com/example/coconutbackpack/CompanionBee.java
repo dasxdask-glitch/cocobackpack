@@ -31,7 +31,10 @@ public final class CompanionBee extends Bee {
         RAGE("Rage Bee", "Epic", 14, 4),
         FIRE("Fire Bee", "Epic", 14, 4),
         MUSIC("Music Bee", "Legendary", 18, 5),
-        DIGITAL("Digital Bee", "Mythic", 24, 7);
+        DIGITAL("Digital Bee", "Mythic", 24, 7),
+        DEMON("Demon Bee", "Legendary", 20, 6),
+        PRECISE("Precise Bee", "Mythic", 24, 7),
+        SPICY("Spicy Bee", "Mythic", 26, 7);
 
         final String label, rarity;
         final double health;
@@ -42,6 +45,7 @@ public final class CompanionBee extends Bee {
     }
 
     private static final EntityDataAccessor<Integer> KIND_ID = SynchedEntityData.defineId(CompanionBee.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> GIFTED = SynchedEntityData.defineId(CompanionBee.class, EntityDataSerializers.BOOLEAN);
     private UUID ownerId;
     private Kind kind = Kind.BASIC;
     private int attackWait;
@@ -54,6 +58,7 @@ public final class CompanionBee extends Bee {
     @Override protected void defineSynchedData() {
         super.defineSynchedData();
         entityData.define(KIND_ID, 0);
+        entityData.define(GIFTED, false);
     }
 
     @Override public boolean isPushable() { return false; }
@@ -93,16 +98,27 @@ public final class CompanionBee extends Bee {
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(next.health);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(next.damage);
         setHealth(getMaxHealth());
-        setCustomName(Component.literal(next.label + " [" + next.rarity + "]"));
+        updateName();
         setCustomNameVisible(true);
     }
 
+    public boolean gifted() { return entityData.get(GIFTED); }
+    public void gift() { entityData.set(GIFTED, true); updateName(); }
+    private void updateName() {
+        setCustomName(Component.literal((gifted() ? "Gifted " : "") + kind.label + " [" + kind.rarity + "]")
+                .withStyle(gifted() ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.WHITE));
+    }
+
     public void reroll() {
-        int n = getRandom().nextInt(1000);
-        if (n < 700) setKind(Kind.BRAVE);
-        else if (n < 950) setKind(getRandom().nextBoolean() ? Kind.RAGE : Kind.FIRE);
-        else if (n < 999) setKind(Kind.MUSIC);
-        else setKind(Kind.DIGITAL);
+        entityData.set(GIFTED, false);
+        abilityWait = 0;
+        int n = getRandom().nextInt(10000);
+        if (n < 7000) setKind(Kind.BRAVE);
+        else if (n < 9500) setKind(getRandom().nextBoolean() ? Kind.RAGE : Kind.FIRE);
+        else if (n < 9990) setKind(getRandom().nextBoolean() ? Kind.MUSIC : Kind.DEMON);
+        else if (n < 9994) setKind(Kind.DIGITAL);
+        else if (n < 9997) setKind(Kind.PRECISE);
+        else setKind(Kind.SPICY);
     }
 
     @Override
@@ -110,6 +126,7 @@ public final class CompanionBee extends Bee {
         super.addAdditionalSaveData(tag);
         if (ownerId != null) tag.putUUID("CompanionOwner", ownerId);
         tag.putString("CompanionKind", kind.name());
+        tag.putBoolean("CompanionGifted", gifted());
         tag.putInt("CompanionAttackWait", attackWait);
         tag.putInt("CompanionAbilityWait", abilityWait);
     }
@@ -121,6 +138,8 @@ public final class CompanionBee extends Bee {
         float oldHealth = getHealth();
         try { setKind(Kind.valueOf(tag.getString("CompanionKind"))); }
         catch (IllegalArgumentException ex) { setKind(Kind.BASIC); }
+        entityData.set(GIFTED, tag.getBoolean("CompanionGifted"));
+        updateName();
         setHealth(Math.min(oldHealth, getMaxHealth()));
         attackWait = tag.getInt("CompanionAttackWait");
         abilityWait = tag.getInt("CompanionAbilityWait");
@@ -159,6 +178,11 @@ public final class CompanionBee extends Bee {
                 double d = e.distanceToSqr(CompanionBee.this);
                 if (d < best) { best=d; target=e; }
             }
+            if (gifted() && tickCount % 10 == 0) particles(ParticleTypes.END_ROD);
+            if (target != null && abilityWait <= 0 && (kind == Kind.PRECISE || kind == Kind.SPICY || kind == Kind.DIGITAL)
+                    && BeeSpecialAbilities.spawnToken(p, CompanionBee.this)) {
+                abilityWait = kind == Kind.SPICY ? 500 : 400;
+            }
             if (abilityWait <= 0 && kind == Kind.BASIC && p.getHealth() < p.getMaxHealth()) {
                 p.heal(1.0F);
                 abilityWait = 400;
@@ -187,8 +211,8 @@ public final class CompanionBee extends Bee {
                         particles(ParticleTypes.CRIT);
                     }
                     if (target.hurt(damageSources().mobAttack(CompanionBee.this), damage)) {
-                        if (kind == Kind.FIRE) {
-                            target.setSecondsOnFire(4);
+                        if (kind == Kind.FIRE || kind == Kind.DEMON) {
+                            target.setSecondsOnFire(kind == Kind.DEMON ? 6 : 4);
                             if (abilityWait <= 0) {
                                 for (LivingEntity near : level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(3),
                                         e -> e instanceof Enemy && e.isAlive())) near.setSecondsOnFire(4);
@@ -196,10 +220,10 @@ public final class CompanionBee extends Bee {
                                 particles(ParticleTypes.FLAME);
                             }
                         }
-                        if (kind == Kind.DIGITAL && abilityWait <= 0) {
+                        if (kind == Kind.DEMON) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));
+                        if (kind == Kind.DIGITAL) {
                             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
                             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
-                            abilityWait = 100;
                             particles(ParticleTypes.ELECTRIC_SPARK);
                         }
                     }

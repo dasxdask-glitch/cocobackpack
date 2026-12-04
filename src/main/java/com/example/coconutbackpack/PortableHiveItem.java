@@ -40,7 +40,7 @@ public final class PortableHiveItem extends Item {
                     }
                 }
                 p.displayClientMessage(Component.literal("Hive: " + data.stored(owner).size() + "/" + data.count(owner) + " bees recalled"), true);
-                p.playNotifySound(SoundEvents.BEE_HIVE_ENTER, SoundSource.PLAYERS, 1.0F, 1.0F);
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
             } else {
                 data.setRecalled(owner, false);
                 int released=0;
@@ -48,6 +48,7 @@ public final class PortableHiveItem extends Item {
                     CompanionBee bee = CoconutBackpackMod.COMPANION_BEE.get().create(p.serverLevel());
                     if (bee == null) continue;
                     bee.load(entry.getValue().copy());
+                    bee.setUUID(entry.getKey());
                     if (!bee.ownedBy(p)) continue;
                     boolean spawned = false;
                     for (int i=0;i<16;i++) {
@@ -62,7 +63,7 @@ public final class PortableHiveItem extends Item {
                     if (spawned) { data.unstore(owner, entry.getKey()); released++; }
                 }
                 p.displayClientMessage(Component.literal("Hive: " + released + " released, " + data.stored(owner).size() + " stored"), true);
-                p.playNotifySound(SoundEvents.BEE_HIVE_EXIT, SoundSource.PLAYERS, 1.0F, 1.0F);
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
             }
             p.getCooldowns().addCooldown(this, 10);
         }
