@@ -3,6 +3,8 @@ package com.example.coconutbackpack;
 import java.util.*;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.particles.DustParticleOptions;
+import org.joml.Vector3f;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -36,7 +38,7 @@ public final class BeeSpecialAbilities {
     private static final Map<UUID, Targets> TARGETS = new HashMap<>();
     private static final Map<UUID, Long> FOCUS = new HashMap<>(), SPICY = new HashMap<>(), DIGITAL = new HashMap<>();
     private record Token(ResourceKey<Level> dimension, Vec3 point, UUID bee, long end) {}
-    private record Targets(ResourceKey<Level> dimension, List<Vec3> points, int next, long end) {}
+    private record Targets(ResourceKey<Level> dimension, List<Vec3> points, int mask, long end, UUID bee) {}
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     private static boolean active(Map<UUID,Long> map, ServerPlayer p) { return !BeeOwnershipData.get(p.serverLevel()).recalled(p.getUUID()) && map.getOrDefault(p.getUUID(),0L)>now(p); }
     private static EnumSet<CompanionBee.Kind> gifted(ServerPlayer p) {
@@ -99,7 +101,29 @@ public final class BeeSpecialAbilities {
         }
     }
 
-    private static void pickup(ServerPlayer p, CompanionBee.Kind kind) {
+    public static void preciseFlash(ServerLevel level, Vec3 start, Vec3 end, boolean purple, boolean large) {
+        var dust = new DustParticleOptions(purple ? new Vector3f(0.75F,0.2F,1F)
+                : new Vector3f(1F,0.18F,0.12F), large ? 1.5F : 0.85F);
+        int steps = Math.max(2, Math.min(48, (int)(start.distanceTo(end)*4)));
+        for(int i=0;i<=steps;i++){
+            Vec3 v=start.lerp(end,(double)i/steps);
+            level.sendParticles(dust,v.x,v.y,v.z,1,0,0,0,0);
+        }
+        level.sendParticles(ParticleTypes.CRIT,end.x,end.y,end.z,large?12:5,0.15,0.15,0.15,0.08);
+        level.playSound(null,start.x,start.y,start.z,SoundEvents.NOTE_BLOCK_HAT.value(),SoundSource.NEUTRAL,0.65F,purple?1.7F:1.2F);
+    }
+
+    private static void targetCircle(ServerLevel level, Vec3 point, boolean activated, boolean purple) {
+        var dust = new DustParticleOptions(activated ? new Vector3f(0.2F,1F,0.35F)
+                : purple ? new Vector3f(0.75F,0.2F,1F) : new Vector3f(1F,0.12F,0.12F),1.0F);
+        for (int i=0;i<20;i++) {
+            double a=i*Math.PI/10;
+            level.sendParticles(dust,point.x+Math.cos(a)*0.8,point.y+0.12,point.z+Math.sin(a)*0.8,1,0,0,0,0);
+        }
+        level.sendParticles(dust,point.x,point.y+0.12,point.z,1,0,0,0,0);
+    }
+
+    private static void pickup(ServerPlayer p, CompanionBee.Kind kind, UUID beeId) {
         long t=now(p);
         p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.PLAYERS,0.9F,1.5F);
         switch(kind) {
@@ -110,16 +134,16 @@ public final class BeeSpecialAbilities {
                     double a=angle+i*Math.PI*2/3;
                     points.add(safePoint(p,Math.cos(a)*4,Math.sin(a)*4));
                 }
-                TARGETS.put(p.getUUID(),new Targets(p.serverLevel().dimension(),points,0,t+240));
-                p.displayClientMessage(Component.literal("Target Practice: collect all 3 targets in order!"),true);
+                TARGETS.put(p.getUUID(),new Targets(p.serverLevel().dimension(),points,0,t+240,beeId));
+                p.displayClientMessage(Component.literal("Precise Bee: Target Practice! Step on all 3 circles!"),true);
             }
             case SPICY -> {
                 SPICY.put(p.getUUID(),t+200);
-                p.displayClientMessage(Component.literal("Spicy Surge! +25% pet damage and flame aura for 10s"),true);
+                p.displayClientMessage(Component.literal("Spicy Bee: Spicy Surge! +25% pet damage and flame aura for 10s"),true);
             }
             case DIGITAL -> {
                 DIGITAL.put(p.getUUID(),t+160);
-                p.displayClientMessage(Component.literal("Glitch Field! +30% pet damage for 8s"),true);
+                p.displayClientMessage(Component.literal("Digital Bee: Glitch Field! +30% pet damage for 8s"),true);
             }
             default -> {}
         }
@@ -184,7 +208,7 @@ public final class BeeSpecialAbilities {
                 var e=iter.next(); Token token=e.getValue();
                 Entity source=level.getEntity(token.bee());
                 if(t>=token.end() || !token.dimension().equals(level.dimension()) || !(source instanceof CompanionBee b) || !b.isAlive() || b.kind()!=e.getKey()) {iter.remove();continue;}
-                if(p.position().distanceToSqr(token.point())<=1.0) {pickup(p,e.getKey());iter.remove();continue;}
+                if(p.position().distanceToSqr(token.point())<=1.0) {pickup(p,e.getKey(),token.bee());iter.remove();continue;}
                 if(t%4==0) {
                     SimpleParticleType type=switch(e.getKey()) {case PRECISE->ParticleTypes.CRIT;case SPICY->ParticleTypes.FLAME;default->ParticleTypes.ELECTRIC_SPARK;};
                     ring(level,token.point(),type,0.45);
@@ -195,21 +219,33 @@ public final class BeeSpecialAbilities {
         }
         Targets targets=TARGETS.get(id);
         if(targets!=null) {
-            if(t>=targets.end() || !targets.dimension().equals(level.dimension())) TARGETS.remove(id);
-            else {
-                Vec3 point=targets.points().get(targets.next());
-                if(t%4==0)ring(level,point,ParticleTypes.CRIT,0.85);
-                if(p.position().distanceToSqr(point)<=1.0) {
-                    int n=targets.next()+1;
-                    p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,1,1+n*0.2F);
-                    if(n==3) {
-                        TARGETS.remove(id);FOCUS.put(id,t+200);
-                        p.displayClientMessage(Component.literal("Perfect aim! +50% player damage for 10s"),true);
-                    } else {
-                        TARGETS.put(id,new Targets(targets.dimension(),targets.points(),n,targets.end()));
-                        p.displayClientMessage(Component.literal("Target Practice "+n+"/3"),true);
+            Entity source=level.getEntity(targets.bee());
+            if(!targets.dimension().equals(level.dimension()) || !(source instanceof CompanionBee b)
+                    || !b.isAlive() || b.kind()!=CompanionBee.Kind.PRECISE || !b.ownedBy(p)) {
+                TARGETS.remove(id);
+            } else {
+                int mask=targets.mask();
+                for(int i=0;i<3;i++) {
+                    Vec3 point=targets.points().get(i);
+                    if(t%5==0) targetCircle(level,point,(mask&(1<<i))!=0,i==2);
+                    if((mask&(1<<i))==0 && p.position().distanceToSqr(point)<=1.0) {
+                        mask|=1<<i;
+                        p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,0.8F,1+Integer.bitCount(mask)*0.2F);
+                        p.displayClientMessage(Component.literal("Precise Bee: Target Practice "+Integer.bitCount(mask)+"/3"),true);
                     }
                 }
+                if(mask==7 || t>=targets.end()) {
+                    TARGETS.remove(id);
+                    for(int i=0;i<3;i++) if((mask&(1<<i))!=0)
+                        preciseFlash(level,b.getEyePosition(),targets.points().get(i),i==2,true);
+                    if(mask==7) {
+                        FOCUS.put(id,t+200);
+                        p.displayClientMessage(Component.literal("Precise Bee: Precision! +50% damage for 10s"),true);
+                    } else if(mask==4 && b.gifted()) {
+                        FOCUS.put(id,t+100);
+                        p.displayClientMessage(Component.literal("Gifted Precise Bee: Precise Mark! +50% damage for 5s"),true);
+                    } else p.displayClientMessage(Component.literal("Precise Bee: Target Practice ended ("+Integer.bitCount(mask)+"/3)"),true);
+                } else TARGETS.put(id,new Targets(targets.dimension(),targets.points(),mask,targets.end(),targets.bee()));
             }
         }
         if(active(SPICY,p)&&t%10==0) {

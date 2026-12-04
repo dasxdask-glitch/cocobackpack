@@ -50,6 +50,7 @@ public final class CompanionBee extends Bee {
     private Kind kind = Kind.BASIC;
     private int attackWait;
     private int abilityWait;
+    private int lastGlitchNotice = -60;
 
     public CompanionBee(EntityType<? extends Bee> type, Level level) {
         super(type, level);
@@ -187,6 +188,10 @@ public final class CompanionBee extends Bee {
         setPersistenceRequired();
     }
 
+    private void announce(ServerPlayer p, String ability) {
+        p.displayClientMessage(Component.literal(kind.label + ": " + ability).withStyle(net.minecraft.ChatFormatting.GOLD), true);
+    }
+
     private void particles(net.minecraft.core.particles.SimpleParticleType type) {
         if (level() instanceof ServerLevel s) s.sendParticles(type, getX(), getY()+0.3, getZ(), 8, 0.35,0.3,0.35,0.02);
     }
@@ -233,15 +238,37 @@ public final class CompanionBee extends Bee {
                 p.heal(1.0F);
                 abilityWait = 400;
                 particles(ParticleTypes.HEART);
+                announce(p, "Healing Buzz (+0.5 heart)");
             }
             if (kind == Kind.MUSIC && abilityWait <= 0) {
                 BeeSpecialAbilities.musicBuff(p);
                 abilityWait = 300;
                 particles(ParticleTypes.NOTE);
+                announce(p, "Melody (Strength + Speed, 5s)");
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
             }
             if (target != null) {
                 getLookControl().setLookAt(target, 30, 30);
+                // Precise Bee uses a magical particle burst rather than a contact attack.
+                if (kind == Kind.PRECISE) {
+                    if (distanceToSqr(target) > 100 || !hasLineOfSight(target)) {
+                        getNavigation().moveTo(target.getX(), target.getY()+1.5, target.getZ(), 1.0);
+                    } else {
+                        getNavigation().stop();
+                        if (attackWait <= 0 && level() instanceof ServerLevel s) {
+                            boolean critical = getRandom().nextFloat() < 0.05F;
+                            boolean superCrit = critical && getRandom().nextFloat() < 0.2F;
+                            float damage = kind.damage * (superCrit ? 2.0F : critical ? 1.5F : 1.0F);
+                            BeeSpecialAbilities.preciseFlash(s, getEyePosition(), target.getEyePosition(), superCrit, critical);
+                            if (target.hurt(damageSources().mobAttack(CompanionBee.this), damage)) {
+                                if (superCrit) announce(p, "Super-Crit!");
+                                else if (critical) announce(p, "Critical burst!");
+                            }
+                            attackWait = 40;
+                        }
+                    }
+                    return;
+                }
                 getNavigation().moveTo(target.getX(), target.getY()+target.getBbHeight()*0.5, target.getZ(), 1.25);
                 if (distanceToSqr(target) <= 2.25 && attackWait <= 0 && hasLineOfSight(target)) {
                     float damage = kind.damage;
@@ -249,11 +276,13 @@ public final class CompanionBee extends Bee {
                         damage *= 1.75F;
                         abilityWait=100;
                         particles(ParticleTypes.ANGRY_VILLAGER);
+                        announce(p, "Rage Strike");
                     }
                     if (kind == Kind.BRAVE && abilityWait <= 0) {
                         damage *= 1.5F;
                         abilityWait = 100;
                         particles(ParticleTypes.CRIT);
+                        announce(p, "Brave Strike");
                     }
                     if (target.hurt(damageSources().mobAttack(CompanionBee.this), damage)) {
                         if (kind == Kind.FIRE || kind == Kind.DEMON) {
@@ -263,6 +292,7 @@ public final class CompanionBee extends Bee {
                                         e -> e instanceof Enemy && e.isAlive())) near.setSecondsOnFire(4);
                                 abilityWait = 160;
                                 particles(ParticleTypes.FLAME);
+                                announce(p, kind == Kind.DEMON ? "Infernal Burst" : "Flame Burst");
                             }
                         }
                         if (kind == Kind.DEMON) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));
@@ -270,6 +300,7 @@ public final class CompanionBee extends Bee {
                             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
                             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
                             particles(ParticleTypes.ELECTRIC_SPARK);
+                            if (tickCount - lastGlitchNotice >= 60) { announce(p, "Glitch Strike"); lastGlitchNotice = tickCount; }
                         }
                     }
                     attackWait = kind == Kind.DIGITAL ? 12 : 24;
