@@ -33,6 +33,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y clamav
+          sudo systemctl stop clamav-freshclam.service
           sudo freshclam
           clamscan --infected --recursive build/libs
           sha256sum build/libs/*.jar
