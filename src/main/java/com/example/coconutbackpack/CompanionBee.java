@@ -142,7 +142,9 @@ public final class CompanionBee extends Bee {
                 && (p.getMainHandItem().is(CoconutBackpackMod.ROYAL_JELLY.get())
                 || p.getOffhandItem().is(CoconutBackpackMod.ROYAL_JELLY.get())
                 || p.getMainHandItem().is(net.minecraft.world.item.Items.HONEYCOMB)
-                || p.getOffhandItem().is(net.minecraft.world.item.Items.HONEYCOMB));
+                || p.getOffhandItem().is(net.minecraft.world.item.Items.HONEYCOMB)
+                || p.getMainHandItem().is(net.minecraft.world.item.Items.DIAMOND)
+                || p.getOffhandItem().is(net.minecraft.world.item.Items.DIAMOND));
     }
 
     @Override public void tick() {

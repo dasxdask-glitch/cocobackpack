@@ -17,6 +17,22 @@ public final class BeeOwnershipData extends SavedData {
     private final Map<UUID, Map<UUID, CompoundTag>> stored = new HashMap<>();
     private final Set<UUID> recalled = new HashSet<>();
     private final Map<UUID, Integer> mythicMisses = new HashMap<>();
+    private final Map<UUID, Integer> giftedMisses = new HashMap<>();
+
+    public int giftedMisses(UUID owner) { return giftedMisses.getOrDefault(owner, 0); }
+
+    // First 20 attempts at 1%; increase one percentage point per miss thereafter.
+    public int giftedChance(UUID owner) {
+        int misses = giftedMisses(owner);
+        if (misses >= 99) return 100;
+        return Math.min(100, 1 + Math.max(0, misses - 19));
+    }
+
+    public void recordDiamond(UUID owner, boolean success) {
+        if (success) giftedMisses.remove(owner);
+        else giftedMisses.put(owner, Math.min(99, giftedMisses(owner) + 1));
+        setDirty();
+    }
 
     public int mythicMisses(UUID owner) { return mythicMisses.getOrDefault(owner, 0); }
 
@@ -65,6 +81,11 @@ public final class BeeOwnershipData extends SavedData {
             CompoundTag e = pity.getCompound(i);
             if (e.hasUUID("Owner")) result.mythicMisses.put(e.getUUID("Owner"), Math.max(0, Math.min(249, e.getInt("Misses"))));
         }
+        ListTag gifting = tag.getList("GiftedPity", Tag.TAG_COMPOUND);
+        for (int i=0; i<gifting.size(); i++) {
+            CompoundTag e = gifting.getCompound(i);
+            if (e.hasUUID("Owner")) result.giftedMisses.put(e.getUUID("Owner"), Math.max(0, Math.min(99, e.getInt("Misses"))));
+        }
         return result;
     }
 
@@ -101,6 +122,14 @@ public final class BeeOwnershipData extends SavedData {
             pity.add(e);
         });
         tag.put("MythicPity", pity);
+        ListTag gifting = new ListTag();
+        giftedMisses.forEach((owner, misses) -> {
+            CompoundTag e = new CompoundTag();
+            e.putUUID("Owner", owner);
+            e.putInt("Misses", misses);
+            gifting.add(e);
+        });
+        tag.put("GiftedPity", gifting);
         return tag;
     }
 

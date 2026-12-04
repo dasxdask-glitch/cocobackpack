@@ -117,12 +117,17 @@ public final class BeeCompanionEvents {
                     return;
                 }
                 if (!p.getAbilities().instabuild) stack.shrink(1);
-                if (pet.getRandom().nextInt(100) == 0) {
+                BeeOwnershipData gifting = BeeOwnershipData.get(level);
+                boolean success = pet.getRandom().nextInt(100) < gifting.giftedChance(p.getUUID());
+                gifting.recordDiamond(p.getUUID(), success);
+                if (success) {
                     pet.gift();
                     p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1, 1.25F);
                     level.sendParticles(ParticleTypes.END_ROD, pet.getX(), pet.getY()+0.4, pet.getZ(), 25, 0.4,0.4,0.4,0.03);
-                    p.displayClientMessage(Component.literal("Gifted " + pet.kind().label + "! " + BeeSpecialAbilities.bonusLabel(pet.kind())), true);
-                } else p.displayClientMessage(Component.literal("Not gifted this time (1% chance)."), true);
+                    p.displayClientMessage(Component.literal("Gifted " + pet.kind().label + "! " + BeeSpecialAbilities.bonusLabel(pet.kind()) + " | Gifted pity reset!"), true);
+                    BeeSpecialAbilities.refreshGifted(p);
+                } else p.displayClientMessage(Component.literal("Not gifted | Next chance: "
+                        + gifting.giftedChance(p.getUUID()) + "% (" + gifting.giftedMisses(p.getUUID()) + " misses)"), true);
                 return;
             }
             if (!jelly) return;
