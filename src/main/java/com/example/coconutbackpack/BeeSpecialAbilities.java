@@ -237,7 +237,7 @@ public final class BeeSpecialAbilities {
                 var e=iter.next(); Token token=e.getValue();
                 Entity source=level.getEntity(token.bee());
                 if(t>=token.end() || !token.dimension().equals(level.dimension()) || !(source instanceof CompanionBee b) || !b.isAlive() || b.kind()!=e.getKey()) {iter.remove();continue;}
-                if(p.position().distanceToSqr(token.point())<=1.0) {pickup(p,e.getKey(),token.bee());iter.remove();continue;}
+                if(p.position().distanceToSqr(token.point())<=1.0) {pickup(p,e.getKey(),token.bee());CoconutBeltEvents.token(p);iter.remove();continue;}
                 if(t%8==0 && e.getKey().blue()) BlueGearEvents.bubbleVisual(level,token.point(),t,0.55);
                 else if(t%5==0 && !e.getKey().blue()) {
                     SimpleParticleType type=switch(e.getKey()) {case PRECISE->ParticleTypes.CRIT;case SPICY->ParticleTypes.FLAME;case BUCKO,BUBBLE,FROSTY,DIAMOND,TADPOLE,BUOYANT->ParticleTypes.SPLASH;case LUCKY,MEDIC,MINER->ParticleTypes.HAPPY_VILLAGER;default->ParticleTypes.ELECTRIC_SPARK;};

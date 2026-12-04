@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID)
 public final class AbilityHudNetwork {
-    private static final String VERSION = "4";
+    private static final String VERSION = "5";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CoconutBackpackMod.MODID, "ability_hud"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -33,7 +33,7 @@ public final class AbilityHudNetwork {
     }
 
     public record Status(int coconutCooldown, int coconutActive, int demonCooldown,
-                         int demonActive, int demonHits, int scytheCooldown, int starActive, int starCooldown, int starHits, int starBurning, int miningPercent, int popCount, int popActive, int popCooldown, int tideCooldown) {
+                         int demonActive, int demonHits, int scytheCooldown, int starActive, int starCooldown, int starHits, int starBurning, int miningPercent, int popCount, int popActive, int popCooldown, int tideCooldown, int beltCount, int beltCombo, int beltActive, int beltCooldown) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(coconutCooldown);
             buf.writeVarInt(coconutActive);
@@ -50,10 +50,14 @@ public final class AbilityHudNetwork {
             buf.writeVarInt(popActive);
             buf.writeVarInt(popCooldown);
             buf.writeVarInt(tideCooldown);
+            buf.writeVarInt(beltCount);
+            buf.writeVarInt(beltCombo);
+            buf.writeVarInt(beltActive);
+            buf.writeVarInt(beltCooldown);
         }
         public static Status decode(FriendlyByteBuf buf) {
             return new Status(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
         }
         public static void handle(Status status, Supplier<NetworkEvent.Context> context) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AbilityHudClient.update(status));
@@ -73,6 +77,6 @@ public final class AbilityHudNetwork {
                 DemonMaskEvents.cooldown(player), DemonMaskEvents.active(player),
                 DemonMaskEvents.hits(player), remaining,
                 ScorchingStarEvents.active(player), ScorchingStarEvents.cooldown(player),
-                ScorchingStarEvents.hits(player), ScorchingStarEvents.burning(player), ExtraBeeAbilities.miningPercent(player), BlueGearEvents.popCount(player), BlueGearEvents.popActive(player), BlueGearEvents.popCooldown(player), Math.round(player.getCooldowns().getCooldownPercent(CoconutBackpackMod.TIDE_POPPER.get(),0)*300)));
+                ScorchingStarEvents.hits(player), ScorchingStarEvents.burning(player), ExtraBeeAbilities.miningPercent(player), BlueGearEvents.popCount(player), BlueGearEvents.popActive(player), BlueGearEvents.popCooldown(player), Math.round(player.getCooldowns().getCooldownPercent(CoconutBackpackMod.TIDE_POPPER.get(),0)*300), CoconutBeltEvents.count(player), CoconutBeltEvents.combo(player), CoconutBeltEvents.active(player), CoconutBeltEvents.cooldown(player)));
     }
 }

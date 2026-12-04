@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID, value = Dist.CLIENT)
 public final class AbilityHudClient {
-    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
 
     public static void update(AbilityHudNetwork.Status next) {
         status = next;
@@ -21,7 +21,7 @@ public final class AbilityHudClient {
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
     }
 
     @SubscribeEvent
@@ -51,9 +51,10 @@ public final class AbilityHudClient {
         boolean star = demon || status.starActive() > 0 || status.starCooldown() > 0;
         boolean blue=mc.player.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DIAMOND_MASK.get());
         boolean tide=mc.player.getInventory().contains(new ItemStack(CoconutBackpackMod.TIDE_POPPER.get())) || mc.player.getMainHandItem().is(CoconutBackpackMod.TIDE_POPPER.get()) || mc.player.getOffhandItem().is(CoconutBackpackMod.TIDE_POPPER.get()) || status.tideCooldown()>0;
+        boolean belt=mc.player.getItemBySlot(EquipmentSlot.LEGS).is(CoconutBackpackMod.COCONUT_BELT.get());
         int rows = (coconut || status.coconutCooldown() > 0 ? 1 : 0)
                 + (demon || status.demonCooldown() > 0 ? 1 : 0)
-                + (scythe || status.scytheCooldown() > 0 ? 1 : 0) + (star ? 1 : 0) + (blue ? 1 : 0) + (tide ? 1 : 0);
+                + (scythe || status.scytheCooldown() > 0 ? 1 : 0) + (star ? 1 : 0) + (blue ? 1 : 0) + (tide ? 1 : 0) + (belt ? 1 : 0);
         int y = Math.max(8, event.getWindow().getGuiScaledHeight() - 8 - (rows * 30 - 4));
 
         if (coconut || status.coconutCooldown() > 0) {
@@ -85,7 +86,11 @@ public final class AbilityHudClient {
             String detail=status.popActive()>0 ? "Active: "+seconds(status.popActive()) : status.popCooldown()>0 ? "Cooldown: "+seconds(status.popCooldown()) : "Bubbles: "+status.popCount()+"/10";
             draw(g,mc.font,right,y,"Pop Star",detail,0x55DFFF);y+=30;
         }
-        if(tide) draw(g,mc.font,right,y,"Tide Popper",status.tideCooldown()>0?"Cooldown: "+seconds(status.tideCooldown()):"Ready",0x55A9FF);
+        if(tide){draw(g,mc.font,right,y,"Tide Popper",status.tideCooldown()>0?"Cooldown: "+seconds(status.tideCooldown()):"Ready",0x55A9FF);y+=30;}
+        if(belt){
+            String detail=status.beltActive()>0 ? "Combo: "+seconds(status.beltActive())+" +"+(status.beltCombo()*5)+"%" : status.beltCombo()<0 ? "Catch: "+(-status.beltCombo()-1)+"/3" : status.beltCooldown()>0 ? "Cooldown: "+seconds(status.beltCooldown()) : "Tokens: "+status.beltCount()+"/6";
+            draw(g,mc.font,right,y,"Coconut Belt",detail,0xC5A36C);
+        }
     }
 
     private static void draw(GuiGraphics g, Font font, int right, int y, String name, String detail, int accent) {

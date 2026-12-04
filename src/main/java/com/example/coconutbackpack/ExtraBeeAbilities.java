@@ -137,7 +137,7 @@ public final class ExtraBeeAbilities {
         if(g.contains(CompanionBee.Kind.CARPENTER))bonus+=0.05F;
         if(g.contains(CompanionBee.Kind.VECTOR))bonus+=0.10F;
         if(g.contains(CompanionBee.Kind.FUZZY))bonus+=0.05F;
-        return Math.round(bonus*100);
+        return Math.round(bonus*100)+CoconutBeltEvents.miningPercent(p);
     }
     @SubscribeEvent public static void mining(PlayerEvent.BreakSpeed e){
         if(e.getEntity() instanceof ServerPlayer p) e.setNewSpeed(e.getNewSpeed()*(1+miningPercent(p)/100F));
