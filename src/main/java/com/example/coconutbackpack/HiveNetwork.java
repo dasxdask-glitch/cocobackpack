@@ -17,7 +17,7 @@ import net.minecraftforge.network.*;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class HiveNetwork {
-    private static final String VERSION="1";
+    private static final String VERSION="2";
     private static final SimpleChannel CHANNEL=NetworkRegistry.newSimpleChannel(new ResourceLocation(CoconutBackpackMod.MODID,"hive_manager"),()->VERSION,VERSION::equals,VERSION::equals);
     static void register(){
         CHANNEL.messageBuilder(State.class,0,NetworkDirection.PLAY_TO_CLIENT).encoder(State::encode).decoder(State::decode).consumerMainThread(State::handle).add();
@@ -42,16 +42,19 @@ public final class HiveNetwork {
             context.get().setPacketHandled(true);
         }
     }
-    public record Action(int operation,UUID id){
-        void encode(FriendlyByteBuf b){b.writeVarInt(operation);b.writeUUID(id);}
-        static Action decode(FriendlyByteBuf b){return new Action(b.readVarInt(),b.readUUID());}
+    public record Action(int operation,UUID id,String desired){
+        void encode(FriendlyByteBuf b){b.writeVarInt(operation);b.writeUUID(id);b.writeUtf(desired,32);}
+        static Action decode(FriendlyByteBuf b){return new Action(b.readVarInt(),b.readUUID(),b.readUtf(32));}
         static void handle(Action a,Supplier<NetworkEvent.Context> context){
             ServerPlayer p=context.get().getSender();
             if(p!=null&&p.isAlive()&&!p.isSpectator()&&holding(p))apply(p,a);
             context.get().setPacketHandled(true);
         }
     }
-    static void request(int action,UUID id){CHANNEL.sendToServer(new Action(action,id==null?new UUID(0,0):id));}
+    static void request(int action,UUID id){CHANNEL.sendToServer(new Action(action,id==null?new UUID(0,0):id,""));}
+    static void autoJelly(UUID id,CompanionBee.Kind desired){
+        if(id!=null&&desired!=null)CHANNEL.sendToServer(new Action(4,id,desired.name()));
+    }
     private static boolean holding(ServerPlayer p){return p.getMainHandItem().is(CoconutBackpackMod.PORTABLE_HIVE.get())||p.getOffhandItem().is(CoconutBackpackMod.PORTABLE_HIVE.get());}
     private static int quantity(ServerPlayer p,Item item){
         int n=0;for(int i=0;i<p.getInventory().getContainerSize();i++){ItemStack s=p.getInventory().getItem(i);if(s.is(item))n+=s.getCount();}return n;
@@ -72,13 +75,14 @@ public final class HiveNetwork {
         CHANNEL.send(PacketDistributor.PLAYER.with(()->p),new State(open,data.recalled(owner),data.count(owner),quantity(p,CoconutBackpackMod.ROYAL_JELLY.get()),quantity(p,Items.DIAMOND),data.mythicChance(owner),data.giftedChance(owner),message,List.copyOf(rows)));
     }
     private static void apply(ServerPlayer p,Action a){
-        if(a.operation()<0||a.operation()>3)return;
+        if(a.operation()<0||a.operation()>4)return;
         if(a.operation()==0){send(p,false,"");return;}
         if(p.getCooldowns().isOnCooldown(CoconutBackpackMod.PORTABLE_HIVE.get())){send(p,false,"Please wait briefly.");return;}
         p.getCooldowns().addCooldown(CoconutBackpackMod.PORTABLE_HIVE.get(),5);
         if(a.operation()==1){PortableHiveItem.toggle(p);send(p,false,"Hive updated.");return;}
         var data=BeeOwnershipData.get(p.serverLevel());UUID owner=p.getUUID();CompoundTag tag=data.stored(owner).get(a.id());
         if(tag==null||!data.ids(owner).contains(a.id())||!data.recalled(owner)){send(p,false,"Recall this bee first.");return;}
+        if(a.operation()==4){autoRoll(p,data,a,tag);return;}
         Item material=a.operation()==2?CoconutBackpackMod.ROYAL_JELLY.get():Items.DIAMOND;
         ItemStack stack=find(p,material);
         if(stack.isEmpty()&&!p.getAbilities().instabuild){send(p,false,"Not enough materials.");return;}
@@ -103,6 +107,32 @@ public final class HiveNetwork {
         }
         if(!p.getAbilities().instabuild)stack.shrink(1);
         p.getInventory().setChanged();
+        send(p,false,result);
+    }
+    private static void autoRoll(ServerPlayer p,BeeOwnershipData data,Action a,CompoundTag tag){
+        CompanionBee.Kind desired;
+        try{desired=CompanionBee.Kind.valueOf(a.desired());}catch(IllegalArgumentException ex){send(p,false,"Invalid bee type.");return;}
+        if(desired.rarity.equals("Event")||desired.rarity.equals("Common")){send(p,false,"That bee cannot be rolled from Royal Jelly.");return;}
+        CompanionBee bee=CoconutBackpackMod.COMPANION_BEE.get().create(p.serverLevel());
+        if(bee==null){send(p,false,"Could not load bee.");return;}
+        bee.load(tag.copy());bee.setUUID(a.id());
+        if(!bee.ownedBy(p)){send(p,false,"This bee is not yours.");return;}
+        if(bee.kind()==desired){send(p,false,"Already "+desired.label+". No Jelly used.");return;}
+        // Bound each confirmed search to the player's actual available inventory.
+        // Persist each roll, and use the exact same pity rules as manual Jelly.
+        int available=quantity(p,CoconutBackpackMod.ROYAL_JELLY.get());
+        int used=0;
+        while(used<available&&bee.kind()!=desired){
+            ItemStack stack=find(p,CoconutBackpackMod.ROYAL_JELLY.get());
+            if(stack.isEmpty())break;
+            boolean mythic=bee.reroll(data.mythicChance(p.getUUID()));
+            if(!data.replaceStored(p.getUUID(),a.id(),bee.saveWithoutId(new CompoundTag())))break;
+            data.recordJelly(p.getUUID(),mythic);
+            stack.shrink(1);used++;
+        }
+        p.getInventory().setChanged();
+        if(used>0)BeeCompanionEvents.playHatchSound(p,bee.kind());
+        String result=bee.kind()==desired?"Found "+desired.label+"! Used "+used+" Jelly.":"Used "+used+" Jelly. Final: "+bee.kind().label;
         send(p,false,result);
     }
 }

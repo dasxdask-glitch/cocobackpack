@@ -85,13 +85,13 @@ public final class GuidebookClient {
         List<FormattedText> pages=new ArrayList<>();
         pages.add(Component.empty()); // contents, filled after pagination
         int start=pages.size();
-        add(pages,"BEE SWARM GUIDE","Minecraft Forge 1.20.1\nMod v1.8.8\n\nYour field guide to companions, gifting, equipment and crafting.\n\nTurn pages or use the contents links.");
+        add(pages,"BEE SWARM GUIDE","Minecraft Forge 1.20.1\nMod v1.8.9\n\nYour field guide to companions, gifting, equipment and crafting.\n\nTurn pages or use the contents links.");
         add(pages,"Getting started","Right-click a wild bee with honeycomb to tame it. You can own 15 bees, including recalled ones. They follow your base walking speed, catch up when behind and assist against entities you attack, subject to PvP and team rules.");
         add(pages,"Managing bees","Hold honeycomb, Royal Jelly or diamonds and sneak to keep nearby companions still. Sneak + right-click a non-Basic bee with honeycomb to reset it to Basic. This removes its gifted status.");
         add(pages,"Royal Jelly","Use Royal Jelly on your own bee to reroll its type. Rare ~70%, Epic ~25%, Legendary ~4.9%, Mythic initially 0.1%. Mythic chance rises after 50 misses. Roll 250 is guaranteed at the latest.");
         add(pages,"Gifted bees","Use diamonds on your own bee. Gift chance starts at 1%, increases after 20 misses and is guaranteed by attempt 100. Gifts are lost on reroll. Identical gifted types do not stack; different types do.");
         add(pages,"Event bees","Rename a Nether Star in an anvil to an Event bee's full name, e.g. Digital Bee. Use it on your own bee. The star is consumed. Event bees are not obtained with Royal Jelly.");
-        add(pages,"Portable Hive","Right-click to open the hive manager. Recall or release bees using its buttons. Select a stored bee to reroll with Royal Jelly or gift with diamonds from your inventory. Their types, gifts and health are preserved. Recalled bees still count toward the 15-bee limit; recall clears their active buffs.");
+        add(pages,"Portable Hive","Right-click to open the hive manager. Recall or release bees using its buttons. Select a stored bee to reroll with Royal Jelly or gift with diamonds from your inventory. Auto Jelly searches for a chosen rollable bee, using one Jelly per attempt until it finds that type or runs out. Their types, gifts and health are preserved. Recalled bees still count toward the 15-bee limit; recall clears their active buffs.");
         add(pages,"Ability tokens","Walk into floating ability tokens to collect them. Only the owner can collect them. Tokens last 10 seconds. Red and blue tokens charge matching mask stars; all collected tokens charge Coconut Combo.");
         add(pages,"Bee colors","Red gear buffs red bees. Blue gear buffs blue bees. Coconut Combo buffs colorless bees. Player utility bonuses can work with any hive. Bees have doubled health, 6 armor and 2 toughness.");
         add(pages,"Crafting key","Each recipe shows three rows of a crafting table. Letters refer to the ingredient key. A dot means an empty slot. All equipment requires netherite gear plus themed materials.");
@@ -131,7 +131,7 @@ public final class GuidebookClient {
             add(pages,kind.label,kind.rarity+" | "+kind.color().name()+"\nHP: "+(int)(kind.health*2)+" | Damage: "+(int)kind.damage+"\n\n"+ability(kind)+"\n\nGifted: "+BeeSpecialAbilities.bonusLabel(kind));
         }
         var contents=Component.literal("BEE SWARM GUIDE\n").withStyle(ChatFormatting.GOLD,ChatFormatting.BOLD);
-        contents.append(Component.literal("\nv1.8.8 | 46 bees\n\n").withStyle(ChatFormatting.BLACK));
+        contents.append(Component.literal("\nv1.8.9 | 46 bees\n\n").withStyle(ChatFormatting.BLACK));
         link(contents,"Getting started",start);
         link(contents,"Equipment & abilities",equipment);
         link(contents,"Crafting recipes",crafting);

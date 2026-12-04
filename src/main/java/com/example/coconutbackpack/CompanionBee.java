@@ -226,7 +226,7 @@ public final class CompanionBee extends Bee {
     }
 
     @Override public void tick() {
-        if(!level().isClientSide)updateFlight();
+        if(!level().isClientSide){updateFlight();if(!isSilent())setSilent(true);}
         if (!level().isClientSide && holdStill()) {
             getNavigation().stop();
             getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
