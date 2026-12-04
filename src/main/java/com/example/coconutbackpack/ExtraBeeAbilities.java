@@ -146,7 +146,7 @@ public final class ExtraBeeAbilities {
     }
     static void recall(ServerPlayer p){ACTIVE.remove(p.getUUID());update(p,EnumSet.noneOf(CompanionBee.Kind.class));}
     static int fortune(ServerPlayer p){
-        return (active(p,CompanionBee.Kind.HONEY)?1:0)+(BeeSpecialAbilities.gifted(p).contains(CompanionBee.Kind.HONEY)?1:0);
+        return (active(p,CompanionBee.Kind.HONEY)?1:0)+(BeeSpecialAbilities.gifted(p).contains(CompanionBee.Kind.HONEY)?1:0)+CoconutBeltEvents.fortune(p);
     }
     static int miningPercent(ServerPlayer p){
         var g=BeeSpecialAbilities.gifted(p);

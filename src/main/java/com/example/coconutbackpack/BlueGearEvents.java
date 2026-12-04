@@ -139,7 +139,7 @@ public final class BlueGearEvents {
         int n=Math.min(20,tag.getInt(COUNT)+1);
         tag.putInt(COUNT,n);
         if(n==20){
-            tag.putInt(COUNT,0);tag.putLong(END,t+POP_DURATION);tag.putLong(READY,t+POP_DURATION+1200);
+            tag.putInt(COUNT,0);tag.putLong(END,t+POP_DURATION);tag.putLong(READY,t+POP_DURATION+3600);
             p.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,0.8F,1.4F);
             p.displayClientMessage(Component.literal("Diamond Mask: Pop Star! (20s)"),true);
         }else p.displayClientMessage(Component.literal("Diamond Mask: Pop Star "+n+"/20 blue tokens"),true);

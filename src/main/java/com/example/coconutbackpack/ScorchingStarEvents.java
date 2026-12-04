@@ -32,7 +32,7 @@ public final class ScorchingStarEvents {
     private static final String KEY = "coconutbackpack_scorching_star";
     static final int REQUIRED = 20;
     private static final int ACTIVE_TICKS = 400;
-    private static final int COOLDOWN_TICKS = 6000;
+    private static final int COOLDOWN_TICKS = 3600;
     private static final double RADIUS = 15.0;
     // Original four-bar, 120 BPM blaze percussion loop.
     private static void playStarBeat(ServerPlayer player, int elapsed) {

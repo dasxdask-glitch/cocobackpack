@@ -48,7 +48,7 @@ public class DemonMaskItem extends ArmorItem {
         tooltip.add(Component.literal("Cooldown: 30 seconds after Fire X").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Scorching Star: collect 20 red bee ability tokens; lasts 20s").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Resistance I, red bees +15%, +2% damage per nearby burning mob (max +30%)").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Scorching Star cooldown: 5 minutes").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Scorching Star cooldown: 3 minutes").withStyle(ChatFormatting.GRAY));
     }
 
     @Override

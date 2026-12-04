@@ -28,7 +28,7 @@ public final class DiamondMaskItem extends ArmorItem {
         tooltip.add(Component.literal("Pop Star: collect 20 blue bee ability tokens; lasts 20s").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Pop Star: +10% blue bee damage, +5% player damage to slowed enemies").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Pop Star: +50% mining, movement and blue bee flight speed").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.literal("Cooldown: 60s after Pop Star").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Cooldown: 3 minutes after Pop Star").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Diamond Drain: collect 30 blue bee ability tokens").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Grants XP and grows nearby crops; scales with blue and gifted blue bees").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Diamond Drain: Slowness III for 8s within 10 blocks").withStyle(ChatFormatting.AQUA));

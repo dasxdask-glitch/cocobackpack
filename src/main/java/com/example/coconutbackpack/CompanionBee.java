@@ -118,6 +118,7 @@ public final class CompanionBee extends Bee {
     @Override public boolean canCollideWith(Entity other){return false;}
     @Override protected void pushEntities(){ }
     private static final UUID POP_FLIGHT=UUID.fromString("62a451c0-3012-47a2-8b2e-c75ae0f88112");
+    private static final UUID BELT_FLIGHT=UUID.fromString("82a451c0-3012-47a2-8b2e-c75ae0f88104");
     private void updateFlight(){
         var attr=getAttribute(Attributes.FLYING_SPEED);
         if(attr==null)return;
@@ -125,6 +126,10 @@ public final class CompanionBee extends Bee {
         boolean boosted=p!=null&&p.level()==level()&&kind.blue()&&BlueGearEvents.blueSpeed(p);
         if(boosted){if(attr.getModifier(POP_FLIGHT)==null)attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(POP_FLIGHT,"Pop Star blue bee flight",.50,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));}
         else if(attr.getModifier(POP_FLIGHT)!=null)attr.removeModifier(POP_FLIGHT);
+        double bonus=p!=null&&p.level()==level()&&kind.color()==Kind.Color.COLORLESS?CoconutBeltEvents.flightBonus(p):0;
+        var existing=attr.getModifier(BELT_FLIGHT);
+        if(existing!=null&&(bonus==0||Math.abs(existing.getAmount()-bonus)>1e-6)){attr.removeModifier(BELT_FLIGHT);existing=null;}
+        if(existing==null&&bonus>0)attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(BELT_FLIGHT,"Coconut Combo flight",bonus,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
     }
 
     @Override

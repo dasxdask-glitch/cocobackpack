@@ -35,7 +35,19 @@ public final class CoconutBeltEvents {
         if(c!=null&&wears(p))return -1-c.caught();
         return active(p)>0?p.getPersistentData().getInt(COMBO):0;
     }
-    static int miningPercent(ServerPlayer p){return wears(p)?5+Math.max(0,combo(p))*COMBO_PERCENT:0;}
+    static int miningPercent(ServerPlayer p){return wears(p)?15+Math.max(0,combo(p))*COMBO_PERCENT:0;}
+    static int fortune(ServerPlayer p){return active(p)>0&&combo(p)>=3?1:0;}
+    static double flightBonus(ServerPlayer p){return active(p)>0?.15*Math.max(0,combo(p)):0;}
+    static float damageReduction(ServerPlayer p){return active(p)>0?.10F*Math.max(0,combo(p)):0;}
+    private static final UUID COMBO_SPEED=UUID.fromString("82a451c0-3012-47a2-8b2e-c75ae0f88103");
+    private static void updateSpeed(ServerPlayer p){
+        var attr=p.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.MOVEMENT_SPEED);
+        if(attr==null)return;
+        var existing=attr.getModifier(COMBO_SPEED);
+        double bonus=active(p)>0?.10*Math.max(0,combo(p)):0;
+        if(existing!=null&&(bonus==0||Math.abs(existing.getAmount()-bonus)>1e-6)){attr.removeModifier(COMBO_SPEED);existing=null;}
+        if(existing==null&&bonus>0)attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(COMBO_SPEED,"Coconut Combo speed",bonus,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));
+    }
     private static Vec3 point(ServerPlayer p){
         var level=p.serverLevel();
         double angle=p.getRandom().nextDouble()*Math.PI*2;
@@ -68,7 +80,9 @@ public final class CoconutBeltEvents {
         p.getPersistentData().putLong(END,end);
         p.getPersistentData().putLong(READY,end+1200);
         p.getPersistentData().putInt(COMBO,caught);
-        p.displayClientMessage(Component.literal(caught>0?"Coconut Combo x"+caught+"! +"+(caught*COMBO_PERCENT)+"% mining and colorless bee damage for 30s":"Coconut Combo missed!"),true);
+        updateSpeed(p);
+        if(caught>0)p.heal(caught*2.0F);
+        p.displayClientMessage(Component.literal(caught>0?"Coconut Combo x"+caught+"! +"+(caught*COMBO_PERCENT)+"% mining and colorless bee damage, +"+(caught*10)+"% speed for 30s":"Coconut Combo missed!"),true);
         p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.PLAYERS,0.7F,caught>0?1.5F:0.7F);
     }
     private static void visual(ServerLevel level, Catch c,long t){
@@ -90,6 +104,7 @@ public final class CoconutBeltEvents {
     }
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent event){
         if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer p))return;
+        updateSpeed(p);
         Catch c=CATCHES.get(p.getUUID());
         if(!wears(p)){
             if(c!=null)finish(p,0);
@@ -108,6 +123,7 @@ public final class CoconutBeltEvents {
     }
     @SubscribeEvent public static void damage(LivingDamageEvent event){
         if(event.getEntity().level().isClientSide||event.getAmount()<=0)return;
+        if(event.getEntity() instanceof ServerPlayer player)event.setAmount(event.getAmount()*(1-damageReduction(player)));
         if(event.getSource().getEntity() instanceof CompanionBee bee && bee.kind().color()==CompanionBee.Kind.Color.COLORLESS && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p&&active(p)>0)
             event.setAmount(event.getAmount()*(1+(COMBO_PERCENT/100F)*Math.max(0,combo(p))));
     }

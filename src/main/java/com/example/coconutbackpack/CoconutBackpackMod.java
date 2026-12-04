@@ -86,13 +86,13 @@ public class CoconutBackpackMod {
                     new Item.Properties().stacksTo(1).fireResistant()));
 
     public static final ArmorMaterial BELT_MATERIAL = new ArmorMaterial() {
-        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.LEGGINGS ? 420 : 0; }
-        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.LEGGINGS ? 4 : 0; }
+        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.LEGGINGS ? 555 : 0; }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.LEGGINGS ? 6 : 0; }
         @Override public int getEnchantmentValue() { return 12; }
         @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_LEATHER; }
         @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.HONEYCOMB); }
         @Override public String getName() { return MODID + ":coconut_belt"; }
-        @Override public float getToughness() { return 1.0F; }
+        @Override public float getToughness() { return 2.0F; }
         @Override public float getKnockbackResistance() { return 0.0F; }
     };
     public static final RegistryObject<Item> COCONUT_BELT = ITEMS.register("coconut_belt",
