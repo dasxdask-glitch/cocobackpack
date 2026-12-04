@@ -23,10 +23,10 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID)
 public final class DarkScytheEvents {
-    public static final int FLAME_TICKS = 120;
-    private static final int BURN_SECONDS = 5;
+    public static final int FLAME_TICKS = 300;
+    private static final int BURN_SECONDS = 2;
     private static final double SPEED = 0.2;
-    private static final int TRAVEL_TICKS = 60; // same 12-block reach, twice as fast
+    private static final int TRAVEL_TICKS = 20; // 1 second, 4-block reach
     private static final Map<UUID, FlameBurst> FLAMES = new HashMap<>();
 
     private record FlameBurst(ResourceKey<Level> dimension, Vec3 origin, double yaw, long start) {}
@@ -54,14 +54,14 @@ public final class DarkScytheEvents {
         // A connected crescent wave, not three separate streams.
         double distance = SPEED * age;
         double previousDistance = SPEED * Math.max(0, age - 1);
-        for (int i = 0; i <= 24; i++) {
-            double angle = burst.yaw() + Math.toRadians(-50 + i * (100.0 / 24));
+        for (int i = 0; i <= 16; i++) {
+            double angle = burst.yaw() + Math.toRadians(-30 + i * (60.0 / 16));
             Vec3 direction = new Vec3(-Math.sin(angle), 0.0, Math.cos(angle));
             Vec3 pos = burst.origin().add(direction.scale(distance));
             Vec3 previous = burst.origin().add(direction.scale(previousDistance));
-            level.sendParticles(ParticleTypes.FLAME, pos.x, pos.y, pos.z, 3, 0.08, 0.12, 0.08, 0.01);
+            level.sendParticles(ParticleTypes.FLAME, pos.x, pos.y, pos.z, 2, 0.08, 0.12, 0.08, 0.01);
             if (i % 3 == 0) level.sendParticles(ParticleTypes.SMOKE, pos.x, pos.y + 0.1, pos.z, 1, 0.04, 0.05, 0.04, 0.01);
-            AABB contact = new AABB(previous, pos).inflate(0.55);
+            AABB contact = new AABB(previous, pos).inflate(0.35);
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, contact,
                     e -> e.isAlive() && e != player && e instanceof Enemy)) {
                 target.setSecondsOnFire(BURN_SECONDS);
