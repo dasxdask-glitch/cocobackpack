@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID, value = Dist.CLIENT)
 public final class AbilityHudClient {
-    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0);
+    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0);
 
     public static void update(AbilityHudNetwork.Status next) {
         status = next;
@@ -21,7 +21,14 @@ public final class AbilityHudClient {
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0);
+        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0);
+    }
+
+    @SubscribeEvent
+    public static void mining(net.minecraftforge.event.entity.player.PlayerEvent.BreakSpeed e) {
+        Minecraft mc=Minecraft.getInstance();
+        if (mc.player != null && e.getEntity()==mc.player && e.getEntity().level().isClientSide)
+            e.setNewSpeed(e.getNewSpeed()*(1+status.miningPercent()/100F));
     }
 
     private static String seconds(int ticks) {

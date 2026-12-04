@@ -47,7 +47,7 @@ public final class BeeSpecialAbilities {
     private record Targets(ResourceKey<Level> dimension, List<Vec3> points, int mask, long end, UUID bee) {}
     private static long now(ServerPlayer p) { return p.getServer().overworld().getGameTime(); }
     private static boolean active(Map<UUID,Long> map, ServerPlayer p) { return !BeeOwnershipData.get(p.serverLevel()).recalled(p.getUUID()) && map.getOrDefault(p.getUUID(),0L)>now(p); }
-    private static EnumSet<CompanionBee.Kind> gifted(ServerPlayer p) {
+    static EnumSet<CompanionBee.Kind> gifted(ServerPlayer p) {
         EnumSet<CompanionBee.Kind> kinds=EnumSet.noneOf(CompanionBee.Kind.class);
         BeeOwnershipData data=BeeOwnershipData.get(p.serverLevel());
         if (data.recalled(p.getUUID())) return kinds;
@@ -78,6 +78,7 @@ public final class BeeSpecialAbilities {
             case LUCKY -> "+1 luck";
             case MEDIC -> "+1 max health";
             case MINER -> "+2% movement speed";
+            default -> ExtraBeeAbilities.bonusLabel(kind);
         };
     }
 
@@ -161,7 +162,7 @@ public final class BeeSpecialAbilities {
                 p.displayClientMessage(Component.literal("Digital Bee: Glitch Field! +30% pet damage for 8s"),true);
             }
             case BUCKO, BUBBLE, FROSTY, DIAMOND, TADPOLE, BUOYANT, LUCKY, MEDIC, MINER -> BlueGearEvents.beeBubble(p,kind);
-            default -> {}
+            default -> ExtraBeeAbilities.activate(p,kind);
         }
     }
 
@@ -210,6 +211,7 @@ public final class BeeSpecialAbilities {
     public static void recall(ServerPlayer p) {
         clear(p.getUUID());
         BlueGearEvents.recall(p);
+        ExtraBeeAbilities.recall(p);
         MUSIC.remove(p.getUUID());
         updateMusic(p);
         refreshGifted(p);
@@ -227,6 +229,7 @@ public final class BeeSpecialAbilities {
         }
         updateMusic(p);
         if(p.tickCount%20==0) refreshGifted(p);
+        ExtraBeeAbilities.tick(p);
         var tokens=TOKENS.get(id);
         if(tokens!=null) {
             var iter=tokens.entrySet().iterator();
@@ -240,7 +243,7 @@ public final class BeeSpecialAbilities {
                     var color = switch(e.getKey()) {
                         case PRECISE -> new Vector3f(1,0.2F,0.2F);
                         case SPICY -> new Vector3f(1,0.5F,0.1F);
-                        case LUCKY,MEDIC,MINER -> new Vector3f(0.3F,1,0.3F);
+                        case LUCKY,MEDIC,MINER,HASTY,LOOKER,STUBBORN,BOMBER,CARPENTER,NINJA,SHY,VECTOR,FUZZY,PROSPECTOR,COURIER,GUARDIAN -> new Vector3f(0.9F,0.9F,0.25F);
                         default -> new Vector3f(0.2F,0.8F,1);
                     };
                     var glow = new DustParticleOptions(color,2.2F);
@@ -326,6 +329,6 @@ public final class BeeSpecialAbilities {
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
         clear(e.getEntity().getUUID());
         MUSIC.remove(e.getEntity().getUUID());
-        if(e.getEntity() instanceof ServerPlayer p) updateMusic(p);
+        if(e.getEntity() instanceof ServerPlayer p) { updateMusic(p); ExtraBeeAbilities.recall(p); }
     }
 }

@@ -106,9 +106,14 @@ public class CoconutBackpackMod {
     public static final RegistryObject<Item> TIDE_POPPER = ITEMS.register("tide_popper",
             () -> new TidePopperItem(new Item.Properties().stacksTo(1)));
 
+    private static final DeferredRegister<com.mojang.serialization.Codec<? extends net.minecraftforge.common.loot.IGlobalLootModifier>> LOOT_MODIFIERS =
+            DeferredRegister.create(ForgeRegistries.Keys.GLOBAL_LOOT_MODIFIER_SERIALIZERS, MODID);
+    static { LOOT_MODIFIERS.register("bee_fortune", () -> BeeFortuneLoot.CODEC); }
+
     public CoconutBackpackMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
+        LOOT_MODIFIERS.register(modBus);
         ENTITIES.register(modBus);
         modBus.addListener(this::attributes);
         AbilityHudNetwork.register();

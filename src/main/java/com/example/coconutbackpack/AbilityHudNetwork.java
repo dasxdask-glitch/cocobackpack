@@ -19,7 +19,7 @@ import java.util.function.Supplier;
 
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID)
 public final class AbilityHudNetwork {
-    private static final String VERSION = "2";
+    private static final String VERSION = "3";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(CoconutBackpackMod.MODID, "ability_hud"),
             () -> VERSION, VERSION::equals, VERSION::equals);
@@ -33,7 +33,7 @@ public final class AbilityHudNetwork {
     }
 
     public record Status(int coconutCooldown, int coconutActive, int demonCooldown,
-                         int demonActive, int demonHits, int scytheCooldown, int starActive, int starCooldown, int starHits, int starBurning) {
+                         int demonActive, int demonHits, int scytheCooldown, int starActive, int starCooldown, int starHits, int starBurning, int miningPercent) {
         public void encode(FriendlyByteBuf buf) {
             buf.writeVarInt(coconutCooldown);
             buf.writeVarInt(coconutActive);
@@ -45,10 +45,11 @@ public final class AbilityHudNetwork {
             buf.writeVarInt(starCooldown);
             buf.writeVarInt(starHits);
             buf.writeVarInt(starBurning);
+            buf.writeVarInt(miningPercent);
         }
         public static Status decode(FriendlyByteBuf buf) {
             return new Status(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(),
-                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
+                    buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readVarInt());
         }
         public static void handle(Status status, Supplier<NetworkEvent.Context> context) {
             DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AbilityHudClient.update(status));
@@ -68,6 +69,6 @@ public final class AbilityHudNetwork {
                 DemonMaskEvents.cooldown(player), DemonMaskEvents.active(player),
                 DemonMaskEvents.hits(player), remaining,
                 ScorchingStarEvents.active(player), ScorchingStarEvents.cooldown(player),
-                ScorchingStarEvents.hits(player), ScorchingStarEvents.burning(player)));
+                ScorchingStarEvents.hits(player), ScorchingStarEvents.burning(player), ExtraBeeAbilities.miningPercent(player)));
     }
 }

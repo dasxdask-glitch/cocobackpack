@@ -43,10 +43,22 @@ public final class CompanionBee extends Bee {
         BUOYANT("Buoyant Bee", "Mythic", 26, 7),
         LUCKY("Lucky Bee", "Epic", 14, 3),
         MEDIC("Medic Bee", "Legendary", 18, 3),
-        MINER("Miner Bee", "Rare", 12, 3);
+        MINER("Miner Bee", "Rare", 12, 3),
+        HASTY("Hasty Bee", "Rare", 12, 3),
+        LOOKER("Looker Bee", "Rare", 12, 3),
+        STUBBORN("Stubborn Bee", "Rare", 16, 3),
+        BOMBER("Bomber Bee", "Epic", 14, 4),
+        CARPENTER("Carpenter Bee", "Legendary", 18, 4),
+        NINJA("Ninja Bee", "Legendary", 18, 5),
+        SHY("Shy Bee", "Legendary", 18, 4),
+        VECTOR("Vector Bee", "Mythic", 24, 6),
+        FUZZY("Fuzzy Bee", "Mythic", 26, 5),
+        PROSPECTOR("Prospector Bee", "Legendary", 18, 3),
+        COURIER("Courier Bee", "Epic", 14, 3),
+        GUARDIAN("Guardian Bee", "Epic", 20, 3);
 
         public boolean blue() { return this==BUCKO || this==BUBBLE || this==FROSTY || this==DIAMOND || this==TADPOLE || this==BUOYANT; }
-        public boolean utility() { return this==LUCKY || this==MEDIC || this==MINER; }
+        public boolean utility() { return this==LUCKY || this==MEDIC || this==MINER || ordinal()>=HASTY.ordinal(); }
 
         final String label, rarity;
         final double health;
@@ -134,13 +146,13 @@ public final class CompanionBee extends Bee {
         abilityWait = 0;
         boolean mythic = getRandom().nextInt(10000) < mythicBasisPoints;
         if (mythic) {
-            Kind[] mythics={Kind.DIGITAL,Kind.PRECISE,Kind.SPICY,Kind.TADPOLE,Kind.BUOYANT};
+            Kind[] mythics={Kind.DIGITAL,Kind.PRECISE,Kind.SPICY,Kind.TADPOLE,Kind.BUOYANT,Kind.VECTOR,Kind.FUZZY};
             setKind(mythics[getRandom().nextInt(mythics.length)]);
         } else {
             int n = getRandom().nextInt(9990);
-            if (n < 7000) { Kind[] rares={Kind.BRAVE,Kind.BUCKO,Kind.MINER}; setKind(rares[getRandom().nextInt(rares.length)]); }
-            else if (n < 9500) { Kind[] epics={Kind.RAGE,Kind.FIRE,Kind.BUBBLE,Kind.FROSTY,Kind.LUCKY}; setKind(epics[getRandom().nextInt(epics.length)]); }
-            else { Kind[] legendaries={Kind.MUSIC,Kind.DEMON,Kind.DIAMOND,Kind.MEDIC}; setKind(legendaries[getRandom().nextInt(legendaries.length)]); }
+            if (n < 7000) { Kind[] rares={Kind.BRAVE,Kind.BUCKO,Kind.MINER,Kind.HASTY,Kind.LOOKER,Kind.STUBBORN}; setKind(rares[getRandom().nextInt(rares.length)]); }
+            else if (n < 9500) { Kind[] epics={Kind.RAGE,Kind.FIRE,Kind.BUBBLE,Kind.FROSTY,Kind.LUCKY,Kind.BOMBER,Kind.COURIER,Kind.GUARDIAN}; setKind(epics[getRandom().nextInt(epics.length)]); }
+            else { Kind[] legendaries={Kind.MUSIC,Kind.DEMON,Kind.DIAMOND,Kind.MEDIC,Kind.CARPENTER,Kind.NINJA,Kind.SHY,Kind.PROSPECTOR}; setKind(legendaries[getRandom().nextInt(legendaries.length)]); }
         }
         return mythic;
     }
