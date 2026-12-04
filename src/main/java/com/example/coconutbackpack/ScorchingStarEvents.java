@@ -31,7 +31,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class ScorchingStarEvents {
     private static final String KEY = "coconutbackpack_scorching_star";
     private static final int REQUIRED = 50;
-    private static final int ACTIVE_TICKS = 900;
+    private static final int ACTIVE_TICKS = 400;
     private static final int COOLDOWN_TICKS = 6000;
     private static final double RADIUS = 15.0;
     private static final Map<UUID, Charge> CHARGES = new HashMap<>();

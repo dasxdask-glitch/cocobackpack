@@ -46,7 +46,7 @@ public class DemonMaskItem extends ArmorItem {
         tooltip.add(Component.literal("Fire X: 25 fully charged melee hits (8s, 5 blocks)").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Ignites and applies Wither II to monsters within 10 blocks").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Cooldown: 15 seconds after Fire X").withStyle(ChatFormatting.GRAY));
-        tooltip.add(Component.literal("Scorching Star: 50 fully charged hits, lasts 45s").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Scorching Star: 50 fully charged hits, lasts 20s").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Resistance I, pets +50%, +5% damage per nearby burning mob").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Scorching Star cooldown: 5 minutes").withStyle(ChatFormatting.GRAY));
     }
