@@ -36,7 +36,7 @@ public final class CoconutBeltItem extends ArmorItem {
         super.appendHoverText(stack,level,tooltip,flag);
         tooltip.add(Component.literal("+1 Luck, +5% mining speed").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Combo Coconuts: collect 6 bee ability tokens").withStyle(ChatFormatting.GOLD));
-        tooltip.add(Component.literal("Catch up to 3 falling coconuts: +5% mining speed and pet damage per catch for 20s").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Catch up to 3 falling coconuts: +5% mining speed and colorless bee damage per catch for 20s").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Cooldown: 60s after combo ends").withStyle(ChatFormatting.GRAY));
     }
 }

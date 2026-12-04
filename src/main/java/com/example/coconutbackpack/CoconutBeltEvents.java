@@ -67,7 +67,7 @@ public final class CoconutBeltEvents {
         p.getPersistentData().putLong(END,end);
         p.getPersistentData().putLong(READY,end+1200);
         p.getPersistentData().putInt(COMBO,caught);
-        p.displayClientMessage(Component.literal(caught>0?"Coconut Combo x"+caught+"! +"+(caught*5)+"% mining and pet damage for 20s":"Coconut Combo missed!"),true);
+        p.displayClientMessage(Component.literal(caught>0?"Coconut Combo x"+caught+"! +"+(caught*5)+"% mining and colorless bee damage for 20s":"Coconut Combo missed!"),true);
         p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.PLAYERS,0.7F,caught>0?1.5F:0.7F);
     }
     private static void visual(ServerLevel level, Catch c,long t){
@@ -107,7 +107,7 @@ public final class CoconutBeltEvents {
     }
     @SubscribeEvent public static void damage(LivingDamageEvent event){
         if(event.getEntity().level().isClientSide||event.getAmount()<=0)return;
-        if(BeeCompanionEvents.ownerOf(event.getSource().getEntity()) instanceof ServerPlayer p&&active(p)>0)
+        if(event.getSource().getEntity() instanceof CompanionBee bee && bee.kind().color()==CompanionBee.Kind.Color.COLORLESS && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p&&active(p)>0)
             event.setAmount(event.getAmount()*(1+0.05F*Math.max(0,combo(p))));
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){

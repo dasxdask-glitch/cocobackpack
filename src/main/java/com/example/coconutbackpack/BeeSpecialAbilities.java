@@ -62,15 +62,15 @@ public final class BeeSpecialAbilities {
         return switch(kind) {
             case BASIC -> "+2 max health";
             case BRAVE -> "+5% player damage";
-            case RAGE -> "+5% pet damage";
+            case RAGE -> "+5% red bee damage";
             case FIRE -> "+5% player damage to burning enemies";
             case MUSIC -> "+2% movement speed";
-            case DEMON -> "+7% pet damage to burning enemies";
+            case DEMON -> "+7% red bee damage to burning enemies";
             case PRECISE -> "+5% projectile damage";
-            case SPICY -> "+5% pet damage";
+            case SPICY -> "+5% red bee damage";
             case DIGITAL -> "+7% player damage to slowed enemies";
             case BUCKO -> "+3% player melee damage";
-            case BUBBLE -> "+3% pet damage to slowed enemies";
+            case BUBBLE -> "+3% blue bee damage to slowed enemies";
             case FROSTY -> "+3% player damage to slowed enemies";
             case DIAMOND -> "+1 armor";
             case TADPOLE -> "+1 max health";
@@ -155,11 +155,11 @@ public final class BeeSpecialAbilities {
             }
             case SPICY -> {
                 SPICY.put(p.getUUID(),t+200);
-                p.displayClientMessage(Component.literal("Spicy Bee: Spicy Surge! +25% pet damage and flame aura for 10s"),true);
+                p.displayClientMessage(Component.literal("Spicy Bee: Spicy Surge! +25% red bee damage and flame aura for 10s"),true);
             }
             case DIGITAL -> {
                 DIGITAL.put(p.getUUID(),t+160);
-                p.displayClientMessage(Component.literal("Digital Bee: Glitch Field! +30% pet damage for 8s"),true);
+                p.displayClientMessage(Component.literal("Digital Bee: Glitch Field! +30% colorless bee damage for 8s"),true);
             }
             case BUCKO, BUBBLE, FROSTY, DIAMOND, TADPOLE, BUOYANT, BABY, PUPPY, FESTIVE, COOL, COBALT -> BlueGearEvents.beeBubble(p,kind);
             default -> ExtraBeeAbilities.activate(p,kind);
@@ -316,13 +316,17 @@ public final class BeeSpecialAbilities {
             if(kinds.contains(CompanionBee.Kind.PRECISE)&&event.getSource().getDirectEntity() instanceof net.minecraft.world.entity.projectile.Projectile)extra+=0.05F;
             if(kinds.contains(CompanionBee.Kind.DIGITAL)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.07F;
             event.setAmount(event.getAmount()*(1+extra));
-        } else if(BeeCompanionEvents.ownerOf(attacker) instanceof ServerPlayer p){
+        } else if(attacker instanceof CompanionBee bee && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p){
             var kinds=gifted(p);
-            float extra=(active(SPICY,p)?0.25F:0)+(active(DIGITAL,p)?0.3F:0);
-            if(kinds.contains(CompanionBee.Kind.RAGE))extra+=0.05F;
-            if(kinds.contains(CompanionBee.Kind.BUBBLE)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.03F;
-            if(kinds.contains(CompanionBee.Kind.SPICY))extra+=0.05F;
-            if(kinds.contains(CompanionBee.Kind.DEMON)&&event.getEntity().isOnFire())extra+=0.07F;
+            float extra=0;
+            if(bee.kind().red()){
+                if(active(SPICY,p))extra+=0.25F;
+                if(kinds.contains(CompanionBee.Kind.RAGE))extra+=0.05F;
+                if(kinds.contains(CompanionBee.Kind.SPICY))extra+=0.05F;
+                if(kinds.contains(CompanionBee.Kind.DEMON)&&event.getEntity().isOnFire())extra+=0.07F;
+            }else if(bee.kind().blue()){
+                if(kinds.contains(CompanionBee.Kind.BUBBLE)&&event.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN))extra+=0.03F;
+            }else if(active(DIGITAL,p))extra+=0.30F;
             event.setAmount(event.getAmount()*(1+extra));
         }
     }

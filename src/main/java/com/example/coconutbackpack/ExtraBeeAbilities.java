@@ -49,7 +49,9 @@ public final class ExtraBeeAbilities {
             case SHOCKED -> "10% fall damage reduction";
             case BUMBLE -> "+1 armor toughness";
             case COOL, COBALT -> "+3% mining speed";
-            case RAD, RASCAL, RILEY, CRIMSON, LION, VICIOUS -> "+3% pet damage";
+            case RAD, RASCAL, RILEY, CRIMSON -> "+3% red bee damage";
+            case LION -> "+3% colorless bee damage";
+            case VICIOUS -> "+3% blue bee damage";
             case COMMANDER, DEMO, PHOTON -> "+5% mining speed";
             case EXHAUSTED, BEAR, GUMMY, TABBY, WINDY -> "+3% movement speed";
             default -> "";
@@ -103,7 +105,7 @@ public final class ExtraBeeAbilities {
             case HONEY -> {start(p,k,300);yield "Fortune Gem! +1 Fortune on ores for 15s";}
             case SHOCKED -> {start(p,k,300);yield "Feather Step! Half fall damage for 15s";}
             case BUMBLE -> {start(p,k,240);yield "Guard! +2 armor for 12s";}
-            case RAD, RASCAL, RILEY, CRIMSON, LION, VICIOUS -> {start(p,k,200);yield "Bee Power! +10% pet damage for 10s";}
+            case RAD, RASCAL, RILEY, CRIMSON, LION, VICIOUS -> {start(p,k,200);yield "Bee Power! +10% "+k.color().name().toLowerCase(java.util.Locale.ROOT)+" bee damage for 10s";}
             case COMMANDER, DEMO, PHOTON -> {start(p,k,300);yield "Focus! +20% mining speed for 15s";}
             case EXHAUSTED -> {p.getFoodData().eat(2,0.2F);yield "Energy! +2 food";}
             case BEAR, GUMMY, TABBY, WINDY -> {start(p,k,200);yield "Swift Step! +15% movement speed for 10s";}
@@ -163,9 +165,14 @@ public final class ExtraBeeAbilities {
         if(e.getEntity() instanceof ServerPlayer p) e.setNewSpeed(e.getNewSpeed()*(1+miningPercent(p)/100F));
     }
     @SubscribeEvent public static void damage(LivingDamageEvent e){
-        if(BeeCompanionEvents.ownerOf(e.getSource().getEntity()) instanceof ServerPlayer owner){
-            float bonus=groupActive(owner,CompanionBee.Kind.RAD,CompanionBee.Kind.RASCAL,CompanionBee.Kind.RILEY,CompanionBee.Kind.CRIMSON,CompanionBee.Kind.LION,CompanionBee.Kind.VICIOUS)?.10F:0;
-            bonus+=.03F*groupGifted(BeeSpecialAbilities.gifted(owner),CompanionBee.Kind.RAD,CompanionBee.Kind.RASCAL,CompanionBee.Kind.RILEY,CompanionBee.Kind.CRIMSON,CompanionBee.Kind.LION,CompanionBee.Kind.VICIOUS);
+        if(e.getSource().getEntity() instanceof CompanionBee bee && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer owner){
+            var pool=switch(bee.kind().color()){
+                case RED -> new CompanionBee.Kind[]{CompanionBee.Kind.RAD,CompanionBee.Kind.RASCAL,CompanionBee.Kind.RILEY,CompanionBee.Kind.CRIMSON};
+                case BLUE -> new CompanionBee.Kind[]{CompanionBee.Kind.VICIOUS};
+                case COLORLESS -> new CompanionBee.Kind[]{CompanionBee.Kind.LION};
+            };
+            float bonus=groupActive(owner,pool)?.10F:0;
+            bonus+=.03F*groupGifted(BeeSpecialAbilities.gifted(owner),pool);
             if(bonus>0)e.setAmount(e.getAmount()*(1+bonus));
         }
         if(e.getEntity() instanceof ServerPlayer p){

@@ -73,7 +73,17 @@ public final class CompanionBee extends Bee {
         VICIOUS("Vicious Bee", "Event", 24, 6),
         WINDY("Windy Bee", "Event", 20, 4);
 
-        public boolean blue() { return this==BUCKO || this==BUBBLE || this==FROSTY || this==DIAMOND || this==TADPOLE || this==BUOYANT || this==COOL || this==COBALT; }
+        public enum Color { RED, BLUE, COLORLESS }
+        public Color color() {
+            return switch(this) {
+                case RAD,RASCAL,RAGE,FIRE,RILEY,DEMON,SHY,PRECISE,SPICY,CRIMSON,FESTIVE -> Color.RED;
+                case BUMBLE,COOL,BUBBLE,BUCKO,FROSTY,DIAMOND,NINJA,BUOYANT,TADPOLE,COBALT,VICIOUS -> Color.BLUE;
+                default -> Color.COLORLESS;
+            };
+        }
+        public boolean red() { return color()==Color.RED; }
+        public boolean blue() { return color()==Color.BLUE; }
+        public boolean hasBubbleAbility() { return this==BUCKO || this==BUBBLE || this==FROSTY || this==DIAMOND || this==TADPOLE || this==BUOYANT || this==COOL || this==COBALT; }
         public boolean utility() { return this==BABY || this==PUPPY || this==FESTIVE || ordinal()>=HASTY.ordinal(); }
 
         final String label, rarity;
@@ -146,7 +156,7 @@ public final class CompanionBee extends Bee {
     public boolean gifted() { return entityData.get(GIFTED); }
     public void gift() { entityData.set(GIFTED, true); updateName(); }
     private void updateName() {
-        setCustomName(Component.literal((gifted() ? "Gifted " : "") + kind.label + " [" + kind.rarity + "]")
+        setCustomName(Component.literal((gifted() ? "Gifted " : "") + kind.label + " [" + kind.rarity + " | " + kind.color().name() + "]")
                 .withStyle(gifted() ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.WHITE));
     }
 
@@ -275,9 +285,9 @@ public final class CompanionBee extends Bee {
                 if (d < best) { best=d; target=e; }
             }
             if (gifted() && tickCount % 40 == 0) particles(ParticleTypes.END_ROD);
-            if (abilityWait <= 0 && (kind.utility() || kind.blue() || (target != null && (kind == Kind.PRECISE || kind == Kind.SPICY || kind == Kind.DIGITAL)))
+            if (abilityWait <= 0 && (kind.utility() || kind.hasBubbleAbility() || (target != null && (kind == Kind.PRECISE || kind == Kind.SPICY || kind == Kind.DIGITAL)))
                     && BeeSpecialAbilities.spawnToken(p, CompanionBee.this)) {
-                abilityWait = kind == Kind.SPICY || kind == Kind.BUOYANT ? 1000 : kind.blue() ? 600 : kind.utility() ? 1200 : 800;
+                abilityWait = kind == Kind.SPICY || kind == Kind.BUOYANT ? 1000 : kind.hasBubbleAbility() ? 600 : kind.utility() ? 1200 : 800;
             }
             if (abilityWait <= 0 && kind == Kind.BASIC && p.getHealth() < p.getMaxHealth()) {
                 p.heal(1.0F);

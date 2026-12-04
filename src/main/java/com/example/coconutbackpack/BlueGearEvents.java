@@ -202,7 +202,7 @@ public final class BlueGearEvents {
                 if(e.getSource().getDirectEntity()==p&&p.getMainHandItem().is(CoconutBackpackMod.TIDE_POPPER.get()))mult*=1.5F;
             }
             e.setAmount(e.getAmount()*mult);
-        }else if(BeeCompanionEvents.ownerOf(attacker) instanceof ServerPlayer p&&mask(p)){
+        }else if(attacker instanceof CompanionBee bee&&bee.kind().blue()&&BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p&&mask(p)){
             e.setAmount(e.getAmount()*1.15F*(star(p)?1.2F:1F));
         }
     }

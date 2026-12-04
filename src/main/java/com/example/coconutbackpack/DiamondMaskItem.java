@@ -24,9 +24,9 @@ public final class DiamondMaskItem extends ArmorItem {
     }
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack,level,tooltip,flag);
-        tooltip.add(Component.literal("Water breathing while worn; pets +15% damage").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Water breathing while worn; blue bees +15% damage").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Pop Star: collect 10 bubbles; lasts 15s").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.literal("Pop Star: +20% pet damage, +15% player damage to slowed enemies").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Pop Star: +20% blue bee damage, +15% player damage to slowed enemies").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Cooldown: 60s after Pop Star").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -120,7 +120,7 @@ public final class ScorchingStarEvents {
                     } else d.putInt("hits", n);
                 }
             }
-        } else if (BeeCompanionEvents.ownerOf(event.getSource().getEntity()) instanceof ServerPlayer owner && active(owner) > 0) {
+        } else if (event.getSource().getEntity() instanceof CompanionBee bee && bee.kind().red() && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer owner && active(owner) > 0) {
             event.setAmount(event.getAmount() * 1.15F);
         }
     }

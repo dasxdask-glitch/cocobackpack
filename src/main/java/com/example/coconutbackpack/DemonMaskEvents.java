@@ -94,7 +94,7 @@ public final class DemonMaskEvents {
                     state.queued = true;
                 }
             }
-        } else if (BeeCompanionEvents.ownerOf(event.getSource().getEntity()) instanceof ServerPlayer owner && wears(owner)) {
+        } else if (event.getSource().getEntity() instanceof CompanionBee bee && bee.kind().red() && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer owner && wears(owner)) {
             event.setAmount(event.getAmount() * 1.25F);
         }
     }
