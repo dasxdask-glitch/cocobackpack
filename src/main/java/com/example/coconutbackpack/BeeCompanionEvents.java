@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid=CoconutBackpackMod.MODID)
 public final class BeeCompanionEvents {
-    private static final int MAX_BEES = 15;
+    static final int MAX_BEES = 10;
     private record Assist(java.util.UUID target, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,long until){}
     private static final java.util.Map<java.util.UUID,Assist> ASSIST=new java.util.HashMap<>();
     private static boolean validTarget(ServerPlayer p,net.minecraft.world.entity.LivingEntity e){
@@ -176,7 +176,7 @@ public final class BeeCompanionEvents {
                 return;
             }
             if (ownership.count(p.getUUID()) >= MAX_BEES) {
-                p.displayClientMessage(Component.literal("Your bee limit is full (15/15)."), true);
+                p.displayClientMessage(Component.literal("Your bee limit is full ("+ownership.count(p.getUUID())+"/"+MAX_BEES+")."), true);
                 return;
             }
             CompanionBee pet = CoconutBackpackMod.COMPANION_BEE.get().create(level);
@@ -188,7 +188,7 @@ public final class BeeCompanionEvents {
             bee.discard();
             playHatchSound(p, pet.kind());
             if (!p.getAbilities().instabuild) stack.shrink(1);
-            p.displayClientMessage(Component.literal("You tamed a Basic Bee! (" + ownership.count(p.getUUID()) + "/15)"), true);
+            p.displayClientMessage(Component.literal("You tamed a Basic Bee! (" + ownership.count(p.getUUID()) + "/"+MAX_BEES+")"), true);
             level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getY()+0.5, pet.getZ(), 3, 0.3,0.3,0.3,0);
         } else p.displayClientMessage(Component.literal("Tame this bee with honeycomb first."), true);
     }

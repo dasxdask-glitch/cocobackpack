@@ -85,7 +85,7 @@ public final class GuidebookClient {
         List<FormattedText> pages=new ArrayList<>();
         pages.add(Component.empty()); // contents, filled after pagination
         int start=pages.size();
-        add(pages,"Start here","Tame: honeycomb on wild bee.\nLimit: 15 bees.\nRoyal Jelly: reroll type.\nDiamond: chance to gift.\nSneak + honeycomb: reset to Basic.\nNamed Nether Star: Event bee.");
+        add(pages,"Start here","Tame: honeycomb on wild bee.\nLimit: 10 bees.\nRoyal Jelly: reroll type.\nDiamond: chance to gift.\nSneak + honeycomb: reset to Basic.\nNamed Nether Star: Event bee.");
         add(pages,"Hive manager","Right-click Portable Hive.\nRecall bees, select one.\nUse Jelly or Diamond.\nAuto Jelly: choose a bee; stops on match or no Jelly.\nRelease to restore buffs.\nJelly removes gifts.");
         add(pages,"Chances","Rare ~70%, Epic ~25%, Legendary ~4.9%, Mythic 0.1% initially.\nMythic pity: rises after 50 misses; guaranteed by 250.\nGift: 1%, rises after 20; guaranteed by 100.");
         add(pages,"Tokens & colors","Walk into tokens to collect them (10s expiry).\nRed: Scorching Star.\nBlue: Pop Star, Diamond Drain.\nAny: Coconut Combo.\nGifted bonuses stack by unique bee type.");

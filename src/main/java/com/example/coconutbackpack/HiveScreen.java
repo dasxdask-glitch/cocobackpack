@@ -108,7 +108,7 @@ public final class HiveScreen extends Screen {
         for(int i=0;i<PAGE_SIZE&&page*PAGE_SIZE+i<state.bees().size();i++){
             var b=state.bees().get(page*PAGE_SIZE+i);portrait(g,b.kind(),b.gifted(),x+11,y+44+i*20);
         }
-        g.drawString(font,"Bees: "+state.owned()+"/15",x+10,y+23,0xFFFFFF);
+        g.drawString(font,"Bees: "+state.owned()+"/"+BeeCompanionEvents.MAX_BEES,x+10,y+23,0xFFFFFF);
         g.drawString(font,"Jelly: "+state.jelly()+"  Diamonds: "+state.diamonds(),x+167,y+23,0xFFFFFF);
         g.drawCenteredString(font,(page+1)+"/"+Math.max(1,(state.bees().size()+PAGE_SIZE-1)/PAGE_SIZE),x+82,y+149,0xFFFFFF);
         g.drawString(font,String.format(java.util.Locale.ROOT,"Mythic: %.2f%%",state.mythicChance()/100.0),x+167,y+64,0xC99AFF);
