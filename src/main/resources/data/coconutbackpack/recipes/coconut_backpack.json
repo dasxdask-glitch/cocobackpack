@@ -1,0 +1,29 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "OHO",
+    "CDC",
+    "OGO"
+  ],
+  "key": {
+    "O": {
+      "item": "minecraft:obsidian"
+    },
+    "H": {
+      "item": "minecraft:honey_block"
+    },
+    "C": {
+      "item": "minecraft:honeycomb_block"
+    },
+    "D": {
+      "item": "minecraft:diamond_chestplate"
+    },
+    "G": {
+      "item": "minecraft:gold_block"
+    }
+  },
+  "result": {
+    "item": "coconutbackpack:coconut_backpack",
+    "count": 1
+  }
+}

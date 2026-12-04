@@ -67,6 +67,21 @@ public class CoconutBackpackMod {
     public static final RegistryObject<Item> DARK_SCYTHE = ITEMS.register("dark_scythe",
             () -> new DarkScytheItem(new Item.Properties().stacksTo(1).fireResistant()));
 
+    public static final ArmorMaterial FIRE_BOOTS_MATERIAL = new ArmorMaterial() {
+        @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.BOOTS ? 429 : 0; }
+        @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.BOOTS ? 3 : 0; }
+        @Override public int getEnchantmentValue() { return 12; }
+        @Override public SoundEvent getEquipSound() { return SoundEvents.ARMOR_EQUIP_NETHERITE; }
+        @Override public Ingredient getRepairIngredient() { return Ingredient.of(net.minecraft.world.item.Items.BLAZE_POWDER); }
+        @Override public String getName() { return MODID + ":fire_boots"; }
+        @Override public float getToughness() { return 1.0F; }
+        @Override public float getKnockbackResistance() { return 0.0F; }
+    };
+
+    public static final RegistryObject<Item> FIRE_BOOTS = ITEMS.register("fire_boots",
+            () -> new FireBootsItem(FIRE_BOOTS_MATERIAL, ArmorItem.Type.BOOTS,
+                    new Item.Properties().stacksTo(1).fireResistant()));
+
     public CoconutBackpackMod() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
         ITEMS.register(modBus);
@@ -86,6 +101,7 @@ public class CoconutBackpackMod {
             event.accept(COCONUT_BACKPACK);
             event.accept(DEMON_MASK);
             event.accept(DARK_SCYTHE);
+            event.accept(FIRE_BOOTS);
         }
     }
 }
