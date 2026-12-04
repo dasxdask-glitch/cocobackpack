@@ -107,7 +107,7 @@ public final class BeeCompanionEvents {
                 pet.resetToBasic();
                 if (!p.getAbilities().instabuild) stack.shrink(1);
                 playHatchSound(p, pet.kind());
-                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY()+0.5, pet.getZ(), 12, 0.3,0.3,0.3,0);
+                level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY()+0.5, pet.getZ(), 4, 0.3,0.3,0.3,0);
                 p.displayClientMessage(Component.literal("Reset to Basic Bee! Mythic pity unchanged."), true);
                 return;
             }
@@ -123,7 +123,7 @@ public final class BeeCompanionEvents {
                 if (success) {
                     pet.gift();
                     p.playNotifySound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundSource.PLAYERS, 1, 1.25F);
-                    level.sendParticles(ParticleTypes.END_ROD, pet.getX(), pet.getY()+0.4, pet.getZ(), 25, 0.4,0.4,0.4,0.03);
+                    level.sendParticles(ParticleTypes.END_ROD, pet.getX(), pet.getY()+0.4, pet.getZ(), 8, 0.4,0.4,0.4,0.03);
                     p.displayClientMessage(Component.literal("Gifted " + pet.kind().label + "! " + BeeSpecialAbilities.bonusLabel(pet.kind()) + " | Gifted pity reset!"), true);
                     BeeSpecialAbilities.refreshGifted(p);
                 } else p.displayClientMessage(Component.literal("Not gifted | Next chance: "
@@ -140,7 +140,7 @@ public final class BeeCompanionEvents {
                     + (mythic ? " | Mythic pity reset!" : String.format(java.util.Locale.ROOT,
                     " | Next Mythic: %.2f%% (%d misses)", pity.mythicChance(p.getUUID()) / 100.0,
                     pity.mythicMisses(p.getUUID())))), true);
-            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY()+0.5, pet.getZ(), 12, 0.3,0.3,0.3,0);
+            level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY()+0.5, pet.getZ(), 4, 0.3,0.3,0.3,0);
         } else if (honeycomb) {
             BeeOwnershipData ownership = BeeOwnershipData.get(level);
             if (ownership.recalled(p.getUUID())) {
@@ -161,7 +161,7 @@ public final class BeeCompanionEvents {
             playHatchSound(p, pet.kind());
             if (!p.getAbilities().instabuild) stack.shrink(1);
             p.displayClientMessage(Component.literal("You tamed a Basic Bee! (" + ownership.count(p.getUUID()) + "/5)"), true);
-            level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getY()+0.5, pet.getZ(), 8, 0.3,0.3,0.3,0);
+            level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getY()+0.5, pet.getZ(), 3, 0.3,0.3,0.3,0);
         } else p.displayClientMessage(Component.literal("Tame this bee with honeycomb first."), true);
     }
 }

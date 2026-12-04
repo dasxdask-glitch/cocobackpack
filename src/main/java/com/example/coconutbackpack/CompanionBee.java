@@ -195,7 +195,7 @@ public final class CompanionBee extends Bee {
     }
 
     private void particles(net.minecraft.core.particles.SimpleParticleType type) {
-        if (level() instanceof ServerLevel s) s.sendParticles(type, getX(), getY()+0.3, getZ(), 8, 0.35,0.3,0.35,0.02);
+        if (level() instanceof ServerLevel s) s.sendParticles(type, getX(), getY()+0.3, getZ(), 2, 0.35,0.3,0.35,0.02);
     }
 
     private class CompanionGoal extends Goal {
@@ -231,7 +231,7 @@ public final class CompanionBee extends Bee {
                 double d = e.distanceToSqr(CompanionBee.this);
                 if (d < best) { best=d; target=e; }
             }
-            if (gifted() && tickCount % 10 == 0) particles(ParticleTypes.END_ROD);
+            if (gifted() && tickCount % 40 == 0) particles(ParticleTypes.END_ROD);
             if (target != null && abilityWait <= 0 && (kind == Kind.PRECISE || kind == Kind.SPICY || kind == Kind.DIGITAL)
                     && BeeSpecialAbilities.spawnToken(p, CompanionBee.this)) {
                 abilityWait = kind == Kind.SPICY ? 500 : 400;
