@@ -60,21 +60,55 @@ public final class BlueGearEvents {
         }
         dot(level,center.add(-radius*0.3,radius*0.65,0),0.9F,1F,1F,1.6F);
     }
-    private static void popStar(ServerPlayer p,long t){
+    // Original sixteen-step note-block motif, unrelated to any existing soundtrack.
+    private static final int[] POP_NOTES={0,4,7,9,7,2,4,9,5,7,12,9,4,2,7,0};
+    private static final int[] POP_LOW={-12,-8,-7,-5};
+    private static float popPitch(int note){return (float)Math.pow(2.0,note/12.0);}
+    private static void popMusic(ServerPlayer p,int elapsed){
+        if(elapsed<1 || (elapsed-1)%5!=0)return;
+        int step=(elapsed-1)/5;
+        int note=POP_NOTES[step%POP_NOTES.length];
+        p.playNotifySound(SoundEvents.NOTE_BLOCK_HARP.value(),SoundSource.PLAYERS,.42F,popPitch(note));
+        if(step%2==0)p.playNotifySound(SoundEvents.NOTE_BLOCK_BASS.value(),SoundSource.PLAYERS,.40F,popPitch(POP_LOW[(step/4)%4]));
+        if(step%4==0)p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.PLAYERS,.28F,popPitch(note));
+        if(step%4==3)p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,.25F,popPitch(note));
+        if(step%2==1)p.playNotifySound(SoundEvents.NOTE_BLOCK_HAT.value(),SoundSource.PLAYERS,.16F,1.3F);
+    }
+    private static void popStar(ServerPlayer p,long t,int elapsed){
         ServerLevel level=p.serverLevel();
-        Vec3 center=p.position().add(0,2.4,0);
-        double angle=t*0.045;
+        double pulse=1+.09*Math.sin(elapsed*Math.PI/5);
+        double turn=elapsed*.045;
+        Vec3 center=p.position().add(0,3.05+.12*Math.sin(elapsed*.12),0);
+        // Upright, gently rotating star with a bright outer edge and a luminous center.
+        Vec3 horizontal=new Vec3(Math.cos(turn),0,Math.sin(turn));
         for(int i=0;i<10;i++){
-            double a=angle+i*Math.PI/5;
-            double b=angle+(i+1)*Math.PI/5;
-            double r=i%2==0?1.65:0.72, s=i%2==0?0.72:1.65;
-            Vec3 from=center.add(Math.cos(a)*r,0,Math.sin(a)*r);
-            Vec3 to=center.add(Math.cos(b)*s,0,Math.sin(b)*s);
-            for(int j=0;j<3;j++)dot(level,from.lerp(to,j/3.0),0.25F,0.85F,1F,1.5F);
+            double a=Math.PI/2+i*Math.PI/5;
+            double b=Math.PI/2+(i+1)*Math.PI/5;
+            double r=(i%2==0?1.12:.49)*pulse;
+            double s=(i%2==0?.49:1.12)*pulse;
+            Vec3 from=center.add(horizontal.scale(Math.cos(a)*r)).add(0,Math.sin(a)*r,0);
+            Vec3 to=center.add(horizontal.scale(Math.cos(b)*s)).add(0,Math.sin(b)*s,0);
+            for(int j=0;j<3;j++){
+                Vec3 pos=from.lerp(to,j/3.0);
+                if(j==0)dot(level,pos,.92F,1F,1F,1.8F);
+                else dot(level,pos,.15F,.72F,1F,1.6F);
+            }
         }
+        dot(level,center,.8F,1F,1F,2.1F);
         for(int i=0;i<3;i++){
-            double a=angle+i*Math.PI*2/3;
-            bubbleVisual(level,p.position().add(2.1*Math.cos(a),0,2.1*Math.sin(a)),t+i*7,0.28);
+            double a=turn*1.7+i*Math.PI*2/3;
+            Vec3 v=p.position().add(1.7*Math.cos(a),1.1+.35*Math.sin(a),1.7*Math.sin(a));
+            for(int j=0;j<6;j++){
+                double b=j*Math.PI/3;
+                dot(level,v.add(.30*Math.cos(b)*Math.cos(turn),.30*Math.sin(b),.30*Math.cos(b)*Math.sin(turn)),.45F,.94F,1F,1.15F);
+            }
+            dot(level,v.add(-.09,.17,0),1F,1F,1F,1.2F);
+        }
+        // One lightweight ripple per beat, expanding outwards in successive frames.
+        double radius=.6+2.2*(elapsed%20)/20.0;
+        for(int i=0;i<12;i++){
+            double a=i*Math.PI/6;
+            dot(level,p.position().add(radius*Math.cos(a),.12,radius*Math.sin(a)),.28F,.8F,1F,1.2F);
         }
     }
     private static void slow(ServerPlayer p, double radius, int ticks, int amplifier) {
@@ -178,7 +212,7 @@ public final class BlueGearEvents {
         if(LUCK_END.getOrDefault(id,0L)<=t)recall(p);
         if(mask(p)&&p.isUnderWater())p.setAirSupply(p.getMaxAirSupply());
         if(!mask(p)){p.getPersistentData().putInt(COUNT,0);p.getPersistentData().putLong(END,0);}
-        if(star(p)){if(t%8==0)popStar(p,t);if(t%20==0)slow(p,3,30,0);}
+        if(star(p)){int elapsed=300-popActive(p);popMusic(p,elapsed);if(elapsed%5==1)popStar(p,t,elapsed);if(t%20==0)slow(p,3,30,0);}
         Vec3 prior=LAST.put(id,p.position());
         if(p.getItemBySlot(EquipmentSlot.FEET).is(CoconutBackpackMod.BUBBLE_BOOTS.get())&&prior!=null
                 &&prior.distanceToSqr(p.position())>0.005&&t>=BOOT_READY.getOrDefault(id,0L)){
