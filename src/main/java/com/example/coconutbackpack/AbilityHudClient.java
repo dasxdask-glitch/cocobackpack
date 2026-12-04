@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID, value = Dist.CLIENT)
 public final class AbilityHudClient {
-    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
 
     public static void update(AbilityHudNetwork.Status next) {
         status = next;
@@ -21,7 +21,7 @@ public final class AbilityHudClient {
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
+        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
     }
 
     @SubscribeEvent
@@ -54,7 +54,7 @@ public final class AbilityHudClient {
         boolean belt=mc.player.getItemBySlot(EquipmentSlot.LEGS).is(CoconutBackpackMod.COCONUT_BELT.get());
         int rows = (coconut || status.coconutCooldown() > 0 ? 1 : 0)
                 + (demon || status.demonCooldown() > 0 ? 1 : 0)
-                + (scythe || status.scytheCooldown() > 0 ? 1 : 0) + (star ? 1 : 0) + (blue ? 1 : 0) + (tide ? 1 : 0) + (belt ? 1 : 0);
+                + (scythe || status.scytheCooldown() > 0 ? 1 : 0) + (star ? 1 : 0) + (blue ? 2 : 0) + (tide ? 1 : 0) + (belt ? 1 : 0);
         int y = Math.max(8, event.getWindow().getGuiScaledHeight() - 8 - (rows * 30 - 4));
 
         if (coconut || status.coconutCooldown() > 0) {
@@ -85,6 +85,8 @@ public final class AbilityHudClient {
         if(blue){
             String detail=status.popActive()>0 ? "Active: "+seconds(status.popActive()) : status.popCooldown()>0 ? "Cooldown: "+seconds(status.popCooldown()) : "Bubbles: "+status.popCount()+"/10";
             draw(g,mc.font,right,y,"Pop Star",detail,0x55DFFF);y+=30;
+            String drain=status.drainCooldown()>0?"Cooldown: "+seconds(status.drainCooldown()):"Tokens: "+status.drainCount()+"/30";
+            draw(g,mc.font,right,y,"Diamond Drain",drain,0xA8F5FF);y+=30;
         }
         if(tide){draw(g,mc.font,right,y,"Tide Popper",status.tideCooldown()>0?"Cooldown: "+seconds(status.tideCooldown()):"Ready",0x55A9FF);y+=30;}
         if(belt){

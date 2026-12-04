@@ -211,6 +211,7 @@ public final class BlueGearEvents {
         }
         if(LUCK_END.getOrDefault(id,0L)<=t)recall(p);
         if(mask(p)&&p.isUnderWater())p.setAirSupply(p.getMaxAirSupply());
+        DiamondDrain.tick(p);
         if(!mask(p)){p.getPersistentData().putInt(COUNT,0);p.getPersistentData().putLong(END,0);}
         if(star(p)){int elapsed=300-popActive(p);popMusic(p,elapsed);if(elapsed%5==1)popStar(p,t,elapsed);if(t%20==0)slow(p,3,30,0);}
         Vec3 prior=LAST.put(id,p.position());

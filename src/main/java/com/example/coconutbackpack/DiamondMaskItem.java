@@ -28,5 +28,8 @@ public final class DiamondMaskItem extends ArmorItem {
         tooltip.add(Component.literal("Pop Star: collect 10 bubbles; lasts 15s").withStyle(ChatFormatting.AQUA));
         tooltip.add(Component.literal("Pop Star: +20% blue bee damage, +15% player damage to slowed enemies").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Cooldown: 60s after Pop Star").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Diamond Drain: collect 30 blue bee ability tokens").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Grants XP and grows nearby crops; scales with blue and gifted blue bees").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Diamond Drain cooldown: 45s").withStyle(ChatFormatting.GRAY));
     }
 }
