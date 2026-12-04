@@ -3,6 +3,13 @@ package com.example.coconutbackpack;
 import java.util.UUID;
 import java.util.EnumSet;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -34,6 +41,7 @@ public final class CompanionBee extends Bee {
         }
     }
 
+    private static final EntityDataAccessor<Integer> KIND_ID = SynchedEntityData.defineId(CompanionBee.class, EntityDataSerializers.INT);
     private UUID ownerId;
     private Kind kind = Kind.BASIC;
     private int attackWait;
@@ -42,6 +50,14 @@ public final class CompanionBee extends Bee {
     public CompanionBee(EntityType<? extends Bee> type, Level level) {
         super(type, level);
     }
+
+    @Override protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(KIND_ID, 0);
+    }
+
+    @Override public boolean isPushable() { return false; }
+    @Override public void push(Entity other) { }
 
     @Override
     protected void registerGoals() {
@@ -69,10 +85,11 @@ public final class CompanionBee extends Bee {
                 ? s.getServer().getPlayerList().getPlayer(ownerId) : null;
     }
 
-    public Kind kind() { return kind; }
+    public Kind kind() { return Kind.values()[Math.max(0, Math.min(Kind.values().length - 1, entityData.get(KIND_ID)))]; }
 
     private void setKind(Kind next) {
         kind = next;
+        entityData.set(KIND_ID, next.ordinal());
         getAttribute(Attributes.MAX_HEALTH).setBaseValue(next.health);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(next.damage);
         setHealth(getMaxHealth());
@@ -93,6 +110,8 @@ public final class CompanionBee extends Bee {
         super.addAdditionalSaveData(tag);
         if (ownerId != null) tag.putUUID("CompanionOwner", ownerId);
         tag.putString("CompanionKind", kind.name());
+        tag.putInt("CompanionAttackWait", attackWait);
+        tag.putInt("CompanionAbilityWait", abilityWait);
     }
 
     @Override
@@ -103,7 +122,13 @@ public final class CompanionBee extends Bee {
         try { setKind(Kind.valueOf(tag.getString("CompanionKind"))); }
         catch (IllegalArgumentException ex) { setKind(Kind.BASIC); }
         setHealth(Math.min(oldHealth, getMaxHealth()));
+        attackWait = tag.getInt("CompanionAttackWait");
+        abilityWait = tag.getInt("CompanionAbilityWait");
         setPersistenceRequired();
+    }
+
+    private void particles(net.minecraft.core.particles.SimpleParticleType type) {
+        if (level() instanceof ServerLevel s) s.sendParticles(type, getX(), getY()+0.3, getZ(), 8, 0.35,0.3,0.35,0.02);
     }
 
     private class CompanionGoal extends Goal {
@@ -134,9 +159,17 @@ public final class CompanionBee extends Bee {
                 double d = e.distanceToSqr(CompanionBee.this);
                 if (d < best) { best=d; target=e; }
             }
+            if (abilityWait <= 0 && kind == Kind.BASIC && p.getHealth() < p.getMaxHealth()) {
+                p.heal(1.0F);
+                abilityWait = 400;
+                particles(ParticleTypes.HEART);
+            }
             if (kind == Kind.MUSIC && abilityWait <= 0) {
                 p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_BOOST, 100, 0));
+                p.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SPEED, 100, 0));
                 abilityWait = 300;
+                particles(ParticleTypes.NOTE);
+                p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
             }
             if (target != null) {
                 getLookControl().setLookAt(target, 30, 30);
@@ -146,9 +179,29 @@ public final class CompanionBee extends Bee {
                     if (kind == Kind.RAGE && abilityWait <= 0) {
                         damage *= 1.75F;
                         abilityWait=100;
+                        particles(ParticleTypes.ANGRY_VILLAGER);
                     }
-                    if (target.hurt(damageSources().mobAttack(CompanionBee.this), damage) && kind == Kind.FIRE) {
-                        target.setSecondsOnFire(4);
+                    if (kind == Kind.BRAVE && abilityWait <= 0) {
+                        damage *= 1.5F;
+                        abilityWait = 100;
+                        particles(ParticleTypes.CRIT);
+                    }
+                    if (target.hurt(damageSources().mobAttack(CompanionBee.this), damage)) {
+                        if (kind == Kind.FIRE) {
+                            target.setSecondsOnFire(4);
+                            if (abilityWait <= 0) {
+                                for (LivingEntity near : level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(3),
+                                        e -> e instanceof Enemy && e.isAlive())) near.setSecondsOnFire(4);
+                                abilityWait = 160;
+                                particles(ParticleTypes.FLAME);
+                            }
+                        }
+                        if (kind == Kind.DIGITAL && abilityWait <= 0) {
+                            target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
+                            target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
+                            abilityWait = 100;
+                            particles(ParticleTypes.ELECTRIC_SPARK);
+                        }
                     }
                     attackWait = kind == Kind.DIGITAL ? 12 : 24;
                 }

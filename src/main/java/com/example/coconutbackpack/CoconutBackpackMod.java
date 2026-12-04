@@ -34,6 +34,9 @@ public class CoconutBackpackMod {
     public static final RegistryObject<Item> ROYAL_JELLY = ITEMS.register("royal_jelly",
             () -> new Item(new Item.Properties()));
 
+    public static final RegistryObject<Item> PORTABLE_HIVE = ITEMS.register("portable_hive",
+            () -> new PortableHiveItem(new Item.Properties().stacksTo(1)));
+
     public static final ArmorMaterial COCONUT_MATERIAL = new ArmorMaterial() {
         @Override public int getDurabilityForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 455 : 0; }
         @Override public int getDefenseForType(ArmorItem.Type type) { return type == ArmorItem.Type.CHESTPLATE ? 9 : 0; }
@@ -102,6 +105,7 @@ public class CoconutBackpackMod {
             event.accept(DEMON_MASK);
             event.accept(DARK_SCYTHE);
             event.accept(FIRE_BOOTS);
+            event.accept(PORTABLE_HIVE);
         }
     }
 }

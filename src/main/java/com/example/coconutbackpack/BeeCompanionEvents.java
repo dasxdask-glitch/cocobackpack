@@ -28,7 +28,12 @@ public final class BeeCompanionEvents {
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel() instanceof ServerLevel level && event.getEntity() instanceof CompanionBee pet
                 && pet.ownerId() != null) {
-            BeeOwnershipData.get(level).add(pet.ownerId(), pet.getUUID());
+            BeeOwnershipData data = BeeOwnershipData.get(level);
+            data.add(pet.ownerId(), pet.getUUID());
+            if (data.recalled(pet.ownerId())) {
+                data.store(pet);
+                event.setCanceled(true);
+            }
         }
     }
 
@@ -97,6 +102,10 @@ public final class BeeCompanionEvents {
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY()+0.5, pet.getZ(), 12, 0.3,0.3,0.3,0);
         } else if (honeycomb) {
             BeeOwnershipData ownership = BeeOwnershipData.get(level);
+            if (ownership.recalled(p.getUUID())) {
+                p.displayClientMessage(Component.literal("Release your hive before taming another bee."), true);
+                return;
+            }
             if (ownership.count(p.getUUID()) >= MAX_BEES) {
                 p.displayClientMessage(Component.literal("Your bee limit is full (5/5)."), true);
                 return;

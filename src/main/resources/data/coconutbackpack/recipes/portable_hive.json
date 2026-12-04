@@ -1,0 +1,26 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "WHW",
+    "CBC",
+    "WHW"
+  ],
+  "key": {
+    "W": {
+      "tag": "minecraft:planks"
+    },
+    "H": {
+      "item": "minecraft:honeycomb"
+    },
+    "C": {
+      "item": "minecraft:honeycomb_block"
+    },
+    "B": {
+      "item": "minecraft:beehive"
+    }
+  },
+  "result": {
+    "item": "coconutbackpack:portable_hive",
+    "count": 1
+  }
+}

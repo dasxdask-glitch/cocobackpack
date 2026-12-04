@@ -14,6 +14,8 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class BeeOwnershipData extends SavedData {
     private static final String NAME = "coconutbackpack_bee_ownership";
     private final Map<UUID, Set<UUID>> bees = new HashMap<>();
+    private final Map<UUID, Map<UUID, CompoundTag>> stored = new HashMap<>();
+    private final Set<UUID> recalled = new HashSet<>();
 
     public static BeeOwnershipData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
@@ -29,6 +31,18 @@ public final class BeeOwnershipData extends SavedData {
                 result.bees.computeIfAbsent(entry.getUUID("Owner"), ignored -> new HashSet<>()).add(entry.getUUID("Bee"));
             }
         }
+        ListTag storage = tag.getList("Stored", Tag.TAG_COMPOUND);
+        for (int i=0; i<storage.size(); i++) {
+            CompoundTag e = storage.getCompound(i);
+            if (e.hasUUID("Owner") && e.hasUUID("Bee")) {
+                result.stored.computeIfAbsent(e.getUUID("Owner"), k -> new HashMap<>()).put(e.getUUID("Bee"), e.getCompound("Entity"));
+            }
+        }
+        ListTag modes = tag.getList("Recalled", Tag.TAG_COMPOUND);
+        for (int i=0; i<modes.size(); i++) {
+            CompoundTag e = modes.getCompound(i);
+            if (e.hasUUID("Owner")) result.recalled.add(e.getUUID("Owner"));
+        }
         return result;
     }
 
@@ -41,7 +55,49 @@ public final class BeeOwnershipData extends SavedData {
             entries.add(entry);
         }));
         tag.put("Bees", entries);
+        ListTag storage = new ListTag();
+        stored.forEach((owner, map) -> map.forEach((id, snapshot) -> {
+            CompoundTag e = new CompoundTag();
+            e.putUUID("Owner", owner);
+            e.putUUID("Bee", id);
+            e.put("Entity", snapshot.copy());
+            storage.add(e);
+        }));
+        tag.put("Stored", storage);
+        ListTag modes = new ListTag();
+        recalled.forEach(owner -> {
+            CompoundTag e = new CompoundTag();
+            e.putUUID("Owner", owner);
+            modes.add(e);
+        });
+        tag.put("Recalled", modes);
         return tag;
+    }
+
+    public Set<UUID> ids(UUID owner) { return new HashSet<>(bees.getOrDefault(owner, Set.of())); }
+    public boolean recalled(UUID owner) { return recalled.contains(owner); }
+    public void setRecalled(UUID owner, boolean value) {
+        if (value) recalled.add(owner); else recalled.remove(owner);
+        setDirty();
+    }
+    public Map<UUID, CompoundTag> stored(UUID owner) {
+        return new HashMap<>(stored.getOrDefault(owner, Map.of()));
+    }
+    public boolean isStored(UUID owner, UUID id) { return stored.getOrDefault(owner, Map.of()).containsKey(id); }
+    public void store(CompanionBee bee) {
+        UUID owner = bee.ownerId();
+        if (owner == null) return;
+        CompoundTag tag = bee.saveWithoutId(new CompoundTag());
+        stored.computeIfAbsent(owner, k -> new HashMap<>()).putIfAbsent(bee.getUUID(), tag);
+        add(owner, bee.getUUID());
+        setDirty();
+    }
+    public void unstore(UUID owner, UUID id) {
+        Map<UUID, CompoundTag> map = stored.get(owner);
+        if (map != null && map.remove(id) != null) {
+            if (map.isEmpty()) stored.remove(owner);
+            setDirty();
+        }
     }
 
     public int count(UUID owner) {
