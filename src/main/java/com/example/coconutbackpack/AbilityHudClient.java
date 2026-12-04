@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID, value = Dist.CLIENT)
 public final class AbilityHudClient {
-    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0);
+    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0);
 
     public static void update(AbilityHudNetwork.Status next) {
         status = next;
@@ -21,11 +21,12 @@ public final class AbilityHudClient {
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        status = new AbilityHudNetwork.Status(0,0,0,0,0,0);
+        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0);
     }
 
     private static String seconds(int ticks) {
-        return ((ticks + 19) / 20) + "s";
+        int s = (ticks + 19) / 20;
+        return s >= 60 ? String.format("%d:%02d", s/60, s%60) : s + "s";
     }
 
     @SubscribeEvent
@@ -40,9 +41,10 @@ public final class AbilityHudClient {
                 || mc.player.getMainHandItem().is(CoconutBackpackMod.DARK_SCYTHE.get())
                 || mc.player.getOffhandItem().is(CoconutBackpackMod.DARK_SCYTHE.get());
 
+        boolean star = demon || status.starActive() > 0 || status.starCooldown() > 0;
         int rows = (coconut || status.coconutCooldown() > 0 ? 1 : 0)
                 + (demon || status.demonCooldown() > 0 ? 1 : 0)
-                + (scythe || status.scytheCooldown() > 0 ? 1 : 0);
+                + (scythe || status.scytheCooldown() > 0 ? 1 : 0) + (star ? 1 : 0);
         int y = Math.max(8, event.getWindow().getGuiScaledHeight() - 8 - (rows * 30 - 4));
 
         if (coconut || status.coconutCooldown() > 0) {
@@ -61,6 +63,13 @@ public final class AbilityHudClient {
         if (scythe || status.scytheCooldown() > 0) {
             String detail = status.scytheCooldown() > 0 ? "Cooldown: " + seconds(status.scytheCooldown()) : "Ready";
             draw(g, mc.font, right, y, "Dark Scythe", detail, 0xFF4545);
+            y += 30;
+        }
+        if (star) {
+            String detail = status.starActive() > 0 ? seconds(status.starActive()) + " | +" + (status.starBurning()*5) + "%"
+                    : status.starCooldown() > 0 ? "Cooldown: " + seconds(status.starCooldown())
+                    : "Hits: " + status.starHits() + "/50";
+            draw(g, mc.font, right, y, "Scorching Star", detail, 0xFFB32C);
         }
     }
 
