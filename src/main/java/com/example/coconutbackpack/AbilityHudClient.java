@@ -13,7 +13,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = CoconutBackpackMod.MODID, value = Dist.CLIENT)
 public final class AbilityHudClient {
-    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0);
+    private static AbilityHudNetwork.Status status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
 
     public static void update(AbilityHudNetwork.Status next) {
         status = next;
@@ -21,7 +21,7 @@ public final class AbilityHudClient {
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
-        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0);
+        status = new AbilityHudNetwork.Status(0,0,0,0,0,0,0,0,0,0,0,0,0,0,0);
     }
 
     @SubscribeEvent
@@ -49,9 +49,11 @@ public final class AbilityHudClient {
                 || mc.player.getOffhandItem().is(CoconutBackpackMod.DARK_SCYTHE.get());
 
         boolean star = demon || status.starActive() > 0 || status.starCooldown() > 0;
+        boolean blue=mc.player.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DIAMOND_MASK.get());
+        boolean tide=mc.player.getInventory().contains(new ItemStack(CoconutBackpackMod.TIDE_POPPER.get())) || mc.player.getMainHandItem().is(CoconutBackpackMod.TIDE_POPPER.get()) || mc.player.getOffhandItem().is(CoconutBackpackMod.TIDE_POPPER.get()) || status.tideCooldown()>0;
         int rows = (coconut || status.coconutCooldown() > 0 ? 1 : 0)
                 + (demon || status.demonCooldown() > 0 ? 1 : 0)
-                + (scythe || status.scytheCooldown() > 0 ? 1 : 0) + (star ? 1 : 0);
+                + (scythe || status.scytheCooldown() > 0 ? 1 : 0) + (star ? 1 : 0) + (blue ? 1 : 0) + (tide ? 1 : 0);
         int y = Math.max(8, event.getWindow().getGuiScaledHeight() - 8 - (rows * 30 - 4));
 
         if (coconut || status.coconutCooldown() > 0) {
@@ -77,7 +79,13 @@ public final class AbilityHudClient {
                     : status.starCooldown() > 0 ? "Cooldown: " + seconds(status.starCooldown())
                     : "Hits: " + status.starHits() + "/50";
             draw(g, mc.font, right, y, "Scorching Star", detail, 0xFFB32C);
+            y += 30;
         }
+        if(blue){
+            String detail=status.popActive()>0 ? "Active: "+seconds(status.popActive()) : status.popCooldown()>0 ? "Cooldown: "+seconds(status.popCooldown()) : "Bubbles: "+status.popCount()+"/10";
+            draw(g,mc.font,right,y,"Pop Star",detail,0x55DFFF);y+=30;
+        }
+        if(tide) draw(g,mc.font,right,y,"Tide Popper",status.tideCooldown()>0?"Cooldown: "+seconds(status.tideCooldown()):"Ready",0x55A9FF);
     }
 
     private static void draw(GuiGraphics g, Font font, int right, int y, String name, String detail, int accent) {

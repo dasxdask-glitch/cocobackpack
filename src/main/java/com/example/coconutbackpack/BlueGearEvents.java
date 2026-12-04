@@ -33,6 +33,8 @@ public final class BlueGearEvents {
     private static final Map<UUID,Long> BOOT_READY=new HashMap<>(), LUCK_END=new HashMap<>();
     private static final Map<UUID,Vec3> LAST=new HashMap<>();
     private static final UUID LUCK_ID=UUID.fromString("62a451c0-3012-47a2-8b2e-c75ae0f88110");
+    private static final Map<UUID,Wave> WAVES=new HashMap<>();
+    private record Wave(ResourceKey<Level> dimension, Vec3 origin, double yaw, long start) {}
     private record Bubble(ResourceKey<Level> dimension, Vec3 point, long born, long expires) {}
     private static long now(ServerPlayer p){return p.getServer().overworld().getGameTime();}
     private static boolean mask(ServerPlayer p){return p.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DIAMOND_MASK.get());}
@@ -41,12 +43,49 @@ public final class BlueGearEvents {
         var dust=new DustParticleOptions(new Vector3f(0.25F,0.75F,1F),1.8F);
         for(int i=0;i<12;i++){double a=i*Math.PI/6;level.sendParticles(dust,v.x+radius*Math.cos(a),v.y+0.55,v.z+radius*Math.sin(a),1,0,0,0,0);}
     }
+    private static void dot(ServerLevel level, Vec3 pos, float r,float g,float b,float size){
+        level.sendParticles(new DustParticleOptions(new Vector3f(r,g,b),size),pos.x,pos.y,pos.z,1,0,0,0,0);
+    }
+    public static void bubbleVisual(ServerLevel level, Vec3 v,long t,double radius){
+        double phase=t*0.08;
+        Vec3 center=v.add(0,0.85+Math.sin(phase)*0.12,0);
+        for(int i=0;i<12;i++){
+            double ang=i*Math.PI/6;
+            Vec3 pt=center.add(radius*Math.cos(ang)*Math.cos(phase),radius*Math.sin(ang),radius*Math.cos(ang)*Math.sin(phase));
+            dot(level,pt,0.2F,0.75F,1F,1.3F);
+        }
+        for(int i=0;i<8;i++){
+            double ang=i*Math.PI/4;
+            dot(level,center.add(radius*Math.cos(ang),0,radius*Math.sin(ang)),0.5F,0.95F,1F,1.1F);
+        }
+        dot(level,center.add(-radius*0.3,radius*0.65,0),0.9F,1F,1F,1.6F);
+    }
+    private static void popStar(ServerPlayer p,long t){
+        ServerLevel level=p.serverLevel();
+        Vec3 center=p.position().add(0,2.4,0);
+        double angle=t*0.045;
+        for(int i=0;i<10;i++){
+            double a=angle+i*Math.PI/5;
+            double b=angle+(i+1)*Math.PI/5;
+            double r=i%2==0?1.65:0.72, s=i%2==0?0.72:1.65;
+            Vec3 from=center.add(Math.cos(a)*r,0,Math.sin(a)*r);
+            Vec3 to=center.add(Math.cos(b)*s,0,Math.sin(b)*s);
+            for(int j=0;j<3;j++)dot(level,from.lerp(to,j/3.0),0.25F,0.85F,1F,1.5F);
+        }
+        for(int i=0;i<3;i++){
+            double a=angle+i*Math.PI*2/3;
+            bubbleVisual(level,p.position().add(2.1*Math.cos(a),0,2.1*Math.sin(a)),t+i*7,0.28);
+        }
+    }
     private static void slow(ServerPlayer p, double radius, int ticks, int amplifier) {
         for(LivingEntity e:p.serverLevel().getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(radius),
                 e->e instanceof Enemy&&e.isAlive()&&!p.isAlliedTo(e)&&e.distanceToSqr(p)<=radius*radius)){
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,ticks,amplifier));
         }
     }
+    static int popCount(ServerPlayer p){return mask(p)?p.getPersistentData().getInt(COUNT):0;}
+    static int popActive(ServerPlayer p){return star(p)?(int)Math.max(0,p.getPersistentData().getLong(END)-now(p)):0;}
+    static int popCooldown(ServerPlayer p){return (int)Math.max(0,p.getPersistentData().getLong(READY)-Math.max(now(p),p.getPersistentData().getLong(END)));}
     private static void collect(ServerPlayer p,int amount){
         if(!mask(p))return;
         var tag=p.getPersistentData();
@@ -82,6 +121,11 @@ public final class BlueGearEvents {
             default -> {return;}
         }
         ring(p.serverLevel(),p.position(),kind==CompanionBee.Kind.BUOYANT?3:1.5);
+        for(int i=0;i<bubbles;i++){
+            double angle=i*Math.PI*2/bubbles;
+            bubbleVisual(p.serverLevel(),p.position().add(Math.cos(angle)*1.4,0,Math.sin(angle)*1.4),now(p),0.45);
+        }
+        p.playNotifySound(SoundEvents.PLAYER_SPLASH,SoundSource.PLAYERS,0.5F,1.5F);
         String ability=switch(kind){
             case BUCKO -> "Cool Breeze";
             case BUBBLE -> "Bubble Pop";
@@ -102,10 +146,7 @@ public final class BlueGearEvents {
         ServerLevel level=p.serverLevel();
         Vec3 origin=p.position().add(0,0.8,0);
         Vec3 direction=Vec3.directionFromRotation(0,p.getYRot());
-        for(int i=1;i<=5;i++){
-            Vec3 v=origin.add(direction.scale(i));
-            level.sendParticles(ParticleTypes.SPLASH,v.x,v.y,v.z,6,0.35,0.2,0.35,0.05);
-        }
+        WAVES.put(p.getUUID(),new Wave(level.dimension(),origin,Math.toRadians(p.getYRot()),now(p)));
         for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(5),e->e instanceof Enemy&&e.isAlive()&&!p.isAlliedTo(e))){
             Vec3 offset=e.position().subtract(p.position());
             if(offset.lengthSqr()>25||offset.lengthSqr()<0.01||offset.normalize().dot(direction)<0.6||!p.hasLineOfSight(e))continue;
@@ -119,11 +160,25 @@ public final class BlueGearEvents {
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent event){
         if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer p))return;
         UUID id=p.getUUID();long t=now(p);
-        if(!p.isAlive()){BUBBLES.remove(id);LAST.remove(id);recall(p);return;}
+        if(!p.isAlive()){BUBBLES.remove(id);LAST.remove(id);WAVES.remove(id);recall(p);return;}
+        Wave wave=WAVES.get(id);
+        if(wave!=null){
+            long age=t-wave.start();
+            if(age>20||!wave.dimension().equals(p.serverLevel().dimension()))WAVES.remove(id);
+            else if(age%2==0){
+                double radius=age/4.0;
+                for(int i=0;i<=12;i++){
+                    double a=wave.yaw()+Math.toRadians(-50+i*100.0/12);
+                    Vec3 pt=wave.origin().add(-Math.sin(a)*radius,0.15*Math.sin(i*Math.PI/12),Math.cos(a)*radius);
+                    dot(p.serverLevel(),pt,0.15F,0.65F,1F,1.6F);
+                    if(i%3==0)dot(p.serverLevel(),pt.add(0,0.35,0),0.8F,1F,1F,1.3F);
+                }
+            }
+        }
         if(LUCK_END.getOrDefault(id,0L)<=t)recall(p);
         if(mask(p)&&p.isUnderWater())p.setAirSupply(p.getMaxAirSupply());
         if(!mask(p)){p.getPersistentData().putInt(COUNT,0);p.getPersistentData().putLong(END,0);}
-        if(star(p)&&t%20==0){ring(p.serverLevel(),p.position(),3);slow(p,3,30,0);}
+        if(star(p)){if(t%8==0)popStar(p,t);if(t%20==0)slow(p,3,30,0);}
         Vec3 prior=LAST.put(id,p.position());
         if(p.getItemBySlot(EquipmentSlot.FEET).is(CoconutBackpackMod.BUBBLE_BOOTS.get())&&prior!=null
                 &&prior.distanceToSqr(p.position())>0.005&&t>=BOOT_READY.getOrDefault(id,0L)){
@@ -135,7 +190,7 @@ public final class BlueGearEvents {
         if(t-b.born()>=10&&p.position().distanceToSqr(b.point())<=1){
             BUBBLES.remove(id);slow(p,3,40,0);collect(p,1);
             p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,0.5F,1.6F);
-        }else if(t%5==0)ring(p.serverLevel(),b.point(),0.55);
+        }else if(t%8==0)bubbleVisual(p.serverLevel(),b.point(),t,0.48);
     }
     @SubscribeEvent public static void damage(LivingDamageEvent e){
         if(e.getEntity().level().isClientSide||e.getAmount()<=0)return;
@@ -152,7 +207,7 @@ public final class BlueGearEvents {
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
-        UUID id=e.getEntity().getUUID();BUBBLES.remove(id);BOOT_READY.remove(id);LAST.remove(id);
+        UUID id=e.getEntity().getUUID();BUBBLES.remove(id);BOOT_READY.remove(id);LAST.remove(id);WAVES.remove(id);
         if(e.getEntity() instanceof ServerPlayer p)recall(p);
     }
 }

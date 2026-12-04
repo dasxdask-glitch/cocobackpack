@@ -256,17 +256,17 @@ public final class CompanionBee extends Bee {
             if (gifted() && tickCount % 40 == 0) particles(ParticleTypes.END_ROD);
             if (abilityWait <= 0 && (kind.utility() || kind.blue() || (target != null && (kind == Kind.PRECISE || kind == Kind.SPICY || kind == Kind.DIGITAL)))
                     && BeeSpecialAbilities.spawnToken(p, CompanionBee.this)) {
-                abilityWait = kind == Kind.SPICY || kind == Kind.BUOYANT ? 500 : kind.blue() ? 300 : kind.utility() ? 600 : 400;
+                abilityWait = kind == Kind.SPICY || kind == Kind.BUOYANT ? 1000 : kind.blue() ? 600 : kind.utility() ? 1200 : 800;
             }
             if (abilityWait <= 0 && kind == Kind.BASIC && p.getHealth() < p.getMaxHealth()) {
                 p.heal(1.0F);
-                abilityWait = 400;
+                abilityWait = 800;
                 particles(ParticleTypes.HEART);
                 announce(p, "Healing Buzz (+0.5 heart)");
             }
             if (kind == Kind.MUSIC && abilityWait <= 0) {
                 BeeSpecialAbilities.musicBuff(p);
-                abilityWait = 300;
+                abilityWait = 600;
                 particles(ParticleTypes.NOTE);
                 announce(p, "Melody (Strength + Speed, 5s)");
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 0.6F, 1.4F);
@@ -298,13 +298,13 @@ public final class CompanionBee extends Bee {
                     float damage = kind.damage;
                     if (kind == Kind.RAGE && abilityWait <= 0) {
                         damage *= 1.75F;
-                        abilityWait=100;
+                        abilityWait=200;
                         particles(ParticleTypes.ANGRY_VILLAGER);
                         announce(p, "Rage Strike");
                     }
                     if (kind == Kind.BRAVE && abilityWait <= 0) {
                         damage *= 1.5F;
-                        abilityWait = 100;
+                        abilityWait = 200;
                         particles(ParticleTypes.CRIT);
                         announce(p, "Brave Strike");
                     }
@@ -314,17 +314,17 @@ public final class CompanionBee extends Bee {
                             if (abilityWait <= 0) {
                                 for (LivingEntity near : level().getEntitiesOfClass(LivingEntity.class, target.getBoundingBox().inflate(3),
                                         e -> e instanceof Enemy && e.isAlive())) near.setSecondsOnFire(4);
-                                abilityWait = 160;
+                                abilityWait = 320;
                                 particles(ParticleTypes.FLAME);
                                 announce(p, kind == Kind.DEMON ? "Infernal Burst" : "Flame Burst");
                             }
                         }
                         if (kind == Kind.DEMON) target.addEffect(new MobEffectInstance(MobEffects.WITHER, 60, 0));
-                        if (kind == Kind.DIGITAL) {
+                        if (kind == Kind.DIGITAL && tickCount - lastGlitchNotice >= 200) {
                             target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 80, 1));
                             target.addEffect(new MobEffectInstance(MobEffects.GLOWING, 100, 0));
                             particles(ParticleTypes.ELECTRIC_SPARK);
-                            if (tickCount - lastGlitchNotice >= 60) { announce(p, "Glitch Strike"); lastGlitchNotice = tickCount; }
+                            if (tickCount - lastGlitchNotice >= 200) { announce(p, "Glitch Strike"); lastGlitchNotice = tickCount; }
                         }
                     }
                     attackWait = kind == Kind.DIGITAL ? 12 : 24;

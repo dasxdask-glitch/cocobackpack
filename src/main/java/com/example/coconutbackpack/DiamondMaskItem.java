@@ -8,6 +8,17 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.level.Level;
 public final class DiamondMaskItem extends ArmorItem {
     public DiamondMaskItem(ArmorMaterial material, Type type, Properties properties) { super(material,type,properties); }
+    @Override public void initializeClient(java.util.function.Consumer<net.minecraftforge.client.extensions.common.IClientItemExtensions> consumer) {
+        consumer.accept(new net.minecraftforge.client.extensions.common.IClientItemExtensions() {
+            private net.minecraft.client.model.HumanoidModel<net.minecraft.world.entity.LivingEntity> model;
+            @Override public net.minecraft.client.model.HumanoidModel<?> getHumanoidArmorModel(
+                    net.minecraft.world.entity.LivingEntity entity, ItemStack stack, EquipmentSlot slot,
+                    net.minecraft.client.model.HumanoidModel<?> original) {
+                if(model==null)model=DiamondMaskModel.create();
+                return model;
+            }
+        });
+    }
     @Override public String getArmorTexture(ItemStack stack, Entity entity, EquipmentSlot slot, String type) {
         return "coconutbackpack:textures/models/armor/diamond_mask_layer_1.png";
     }
