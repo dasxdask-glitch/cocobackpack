@@ -33,7 +33,7 @@ import net.minecraftforge.fml.common.Mod;
 public final class DemonMaskEvents {
     private static final Map<UUID, State> STATES = new HashMap<>();
     private static final int HITS = 25;
-    private static final double RADIUS = 3.0;
+    private static final double RADIUS = 5.0;
     private static final double IGNITION_RADIUS = 10.0;
     private static final int ABILITY_TICKS = 160; // 8 seconds
     private static final int BURN_SECONDS = 8;
@@ -163,8 +163,8 @@ public final class DemonMaskEvents {
                 if (tick % 40 == BEATS[i]) level.playSound(null, player.blockPosition(), SOUNDS[i], SoundSource.PLAYERS, 0.8F, 0.9F + i * 0.08F);
             }
             if (tick % 2 == 0) {
-                for (int step = -10; step <= 10; step++) {
-                    double d = step * RADIUS / (10.0 * Math.sqrt(2.0));
+                for (int step = -17; step <= 17; step++) {
+                    double d = step * RADIUS / (17.0 * Math.sqrt(2.0));
                     level.sendParticles(ParticleTypes.FLAME, player.getX()+d, player.getY()+0.2, player.getZ()+d, 2, 0.07, 0.08, 0.07, 0.015);
                     level.sendParticles(ParticleTypes.FLAME, player.getX()+d, player.getY()+0.2, player.getZ()-d, 2, 0.07, 0.08, 0.07, 0.015);
                 }
