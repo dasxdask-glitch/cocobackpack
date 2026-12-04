@@ -123,6 +123,12 @@ public final class CompanionBee extends Bee {
         var attr=getAttribute(Attributes.FLYING_SPEED);
         if(attr==null)return;
         ServerPlayer p=owner();
+        if(p!=null&&p.level()==level()){
+            // FlyingMoveControl and player ground movement use different scales.
+            // Preserve a walking-paced baseline, scaled to the owner's base speed.
+            double base=Math.max(.02,Math.min(.4,p.getAttributeBaseValue(Attributes.MOVEMENT_SPEED)));
+            attr.setBaseValue(base*6.0);
+        }
         boolean boosted=p!=null&&p.level()==level()&&kind.blue()&&BlueGearEvents.blueSpeed(p);
         if(boosted){if(attr.getModifier(POP_FLIGHT)==null)attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(POP_FLIGHT,"Pop Star blue bee flight",.50,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));}
         else if(attr.getModifier(POP_FLIGHT)!=null)attr.removeModifier(POP_FLIGHT);
@@ -298,12 +304,14 @@ public final class CompanionBee extends Bee {
                     }
                 }
             }
-            LivingEntity target = null;
+            LivingEntity target = BeeCompanionEvents.assistTarget(p);
             double best = 12 * 12;
+            if(target==null){
             for (LivingEntity e : level().getEntitiesOfClass(LivingEntity.class, p.getBoundingBox().inflate(12),
                     e -> e instanceof Enemy && e.isAlive() && !e.isSpectator() && !p.isAlliedTo(e))) {
                 double d = e.distanceToSqr(CompanionBee.this);
                 if (d < best) { best=d; target=e; }
+            }
             }
             if (gifted() && tickCount % 40 == 0) particles(ParticleTypes.END_ROD);
             if (abilityWait <= 0 && (kind.utility() || kind.hasBubbleAbility() || (target != null && (kind == Kind.PRECISE || kind == Kind.SPICY || kind == Kind.DIGITAL)))
@@ -386,7 +394,10 @@ public final class CompanionBee extends Bee {
             } else {
                 double phase = tickCount * 0.04 + (getId() % 9);
                 double x=p.getX()+Math.cos(phase)*2, y=p.getY()+1.5, z=p.getZ()+Math.sin(phase)*2;
-                if (distanceToSqr(x,y,z)>1.0) getNavigation().moveTo(x,y,z,1.0);
+                if (distanceToSqr(x,y,z)>1.0) {
+                    double catchup=Math.max(1.0,Math.min(2.5,distanceTo(p)/4.0));
+                    getNavigation().moveTo(x,y,z,catchup);
+                }
                 else getNavigation().stop();
             }
         }

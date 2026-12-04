@@ -25,7 +25,12 @@ public final class PortableHiveItem extends Item {
 
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (player instanceof ServerPlayer p) {
+        if(player instanceof ServerPlayer p)HiveNetwork.send(p,true,"");
+        return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
+    }
+
+    static void toggle(ServerPlayer p) {
+        {
             BeeOwnershipData data = BeeOwnershipData.get(p.serverLevel());
             UUID owner = p.getUUID();
             if (!data.recalled(owner) && data.stored(owner).isEmpty()) {
@@ -67,13 +72,13 @@ public final class PortableHiveItem extends Item {
                 p.displayClientMessage(Component.literal("Hive: " + released + " released, " + data.stored(owner).size() + " stored"), true);
                 p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.0F);
             }
-            p.getCooldowns().addCooldown(this, 10);
+            p.getCooldowns().addCooldown(CoconutBackpackMod.PORTABLE_HIVE.get(), 10);
         }
-        return InteractionResultHolder.sidedSuccess(stack, level.isClientSide);
     }
 
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(Component.literal("Right-click to recall or release your bees.").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Right-click to open the hive manager.").withStyle(ChatFormatting.GOLD));
+        tooltip.add(Component.literal("Recall bees to use Royal Jelly or diamonds in the hive.").withStyle(ChatFormatting.GOLD));
         tooltip.add(Component.literal("Bee buffs are disabled while recalled.").withStyle(ChatFormatting.GRAY));
         tooltip.add(Component.literal("Storage is linked to your player, not the item.").withStyle(ChatFormatting.GRAY));
     }

@@ -133,6 +133,7 @@ public class CoconutBackpackMod {
         ENTITIES.register(modBus);
         modBus.addListener(this::attributes);
         AbilityHudNetwork.register();
+        HiveNetwork.register();
         modBus.addListener(this::addCreative);
     }
 

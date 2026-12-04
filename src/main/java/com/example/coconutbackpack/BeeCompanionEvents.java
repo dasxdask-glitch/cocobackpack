@@ -23,6 +23,30 @@ import net.minecraftforge.fml.common.Mod;
 @Mod.EventBusSubscriber(modid=CoconutBackpackMod.MODID)
 public final class BeeCompanionEvents {
     private static final int MAX_BEES = 15;
+    private record Assist(java.util.UUID target, net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,long until){}
+    private static final java.util.Map<java.util.UUID,Assist> ASSIST=new java.util.HashMap<>();
+    private static boolean validTarget(ServerPlayer p,net.minecraft.world.entity.LivingEntity e){
+        if(e==p||!e.isAlive()||e.isSpectator()||p.isAlliedTo(e))return false;
+        if(e instanceof CompanionBee b&&b.ownedBy(p))return false;
+        if(e instanceof TamableAnimal b&&b.isTame()&&p.getUUID().equals(b.getOwnerUUID()))return false;
+        if(e instanceof net.minecraft.world.entity.player.Player other)
+            return p.getServer().isPvpAllowed()&&p.canHarmPlayer(other)&&!other.getAbilities().invulnerable;
+        return true;
+    }
+    @SubscribeEvent(priority=EventPriority.LOWEST)
+    public static void onOwnerDamage(net.minecraftforge.event.entity.living.LivingDamageEvent e){
+        if(e.getAmount()>0&&e.getSource().getEntity() instanceof ServerPlayer p&&validTarget(p,e.getEntity()))
+            ASSIST.put(p.getUUID(),new Assist(e.getEntity().getUUID(),p.serverLevel().dimension(),p.serverLevel().getGameTime()+300));
+    }
+    static net.minecraft.world.entity.LivingEntity assistTarget(ServerPlayer p){
+        Assist a=ASSIST.get(p.getUUID());
+        if(a==null)return null;
+        if(a.until()<=p.serverLevel().getGameTime()||!a.dimension().equals(p.serverLevel().dimension())){ASSIST.remove(p.getUUID());return null;}
+        Entity e=p.serverLevel().getEntity(a.target());
+        if(e instanceof net.minecraft.world.entity.LivingEntity living&&validTarget(p,living)&&living.distanceToSqr(p)<=576)return living;
+        ASSIST.remove(p.getUUID());return null;
+    }
+    @SubscribeEvent public static void onLogout(net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e){ASSIST.remove(e.getEntity().getUUID());}
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onJoin(EntityJoinLevelEvent event) {
@@ -56,7 +80,7 @@ public final class BeeCompanionEvents {
         }
     }
 
-    private static void playHatchSound(ServerPlayer p, CompanionBee.Kind kind) {
+    static void playHatchSound(ServerPlayer p, CompanionBee.Kind kind) {
         switch (kind.rarity) {
             case "Common" -> p.playNotifySound(SoundEvents.EXPERIENCE_ORB_PICKUP, SoundSource.PLAYERS,0.8F,1F);
             case "Rare" -> p.playNotifySound(SoundEvents.NOTE_BLOCK_PLING.value(),SoundSource.PLAYERS,1F,1.3F);

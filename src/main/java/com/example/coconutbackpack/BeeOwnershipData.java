@@ -151,6 +151,11 @@ public final class BeeOwnershipData extends SavedData {
         add(owner, bee.getUUID());
         setDirty();
     }
+    public boolean replaceStored(UUID owner,UUID id,CompoundTag snapshot){
+        Map<UUID,CompoundTag> map=stored.get(owner);
+        if(map==null||!map.containsKey(id)||!snapshot.hasUUID("CompanionOwner")||!owner.equals(snapshot.getUUID("CompanionOwner")))return false;
+        map.put(id,snapshot.copy());setDirty();return true;
+    }
     public void unstore(UUID owner, UUID id) {
         Map<UUID, CompoundTag> map = stored.get(owner);
         if (map != null && map.remove(id) != null) {
