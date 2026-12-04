@@ -36,6 +36,23 @@ public final class ScorchingStarEvents {
     private static final double RADIUS = 15.0;
     private static final Map<UUID, Charge> CHARGES = new HashMap<>();
     private record Charge(int target, int tick) {}
+    // Original four-bar, 120 BPM blaze percussion loop.
+    private static void playStarBeat(ServerPlayer player, int elapsed) {
+        int beat = elapsed % 40;
+        int bar = (elapsed / 40) % 4;
+        if (beat == 0 || beat == 20) {
+            player.playNotifySound(SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.65F, bar == 3 ? 0.85F : 0.65F);
+        }
+        if (beat == 10 || beat == 30) {
+            player.playNotifySound(SoundEvents.BLAZE_HURT, SoundSource.PLAYERS, 0.45F, 1.25F);
+        }
+        if (beat == 5 || beat == 15 || beat == 25 || beat == 35) {
+            player.playNotifySound(SoundEvents.BLAZE_AMBIENT, SoundSource.PLAYERS, 0.25F, 1.55F);
+        }
+        if (beat == 17 || (bar == 3 && (beat == 32 || beat == 37))) {
+            player.playNotifySound(SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.35F, 1.1F);
+        }
+    }
 
     private static boolean wears(Player p) {
         return p.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DEMON_MASK.get());
@@ -99,8 +116,6 @@ public final class ScorchingStarEvents {
                         long end = now(p) + ACTIVE_TICKS;
                         d.putLong("activeUntil", end);
                         d.putLong("readyAt", end + COOLDOWN_TICKS);
-                        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 0.9F, 0.7F);
-                        p.serverLevel().playSound(null, p.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(), SoundSource.PLAYERS, 1.0F, 1.2F);
                         p.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 45, 0, true, false, true));
                     } else d.putInt("hits", n);
                 }
@@ -118,7 +133,9 @@ public final class ScorchingStarEvents {
             CHARGES.remove(p.getUUID());
             return;
         }
-        if (active(p) <= 0) return;
+        int remaining = active(p);
+        if (remaining <= 0) return;
+        playStarBeat(p, ACTIVE_TICKS - remaining);
         if (p.tickCount % 10 == 0) {
             MobEffectInstance existing = p.getEffect(MobEffects.DAMAGE_RESISTANCE);
             if (existing == null || (existing.getAmplifier() == 0 && existing.getDuration() <= 20)) {
