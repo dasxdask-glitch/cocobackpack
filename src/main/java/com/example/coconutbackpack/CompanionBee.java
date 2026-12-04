@@ -45,7 +45,12 @@ public final class CompanionBee extends Bee {
 
     @Override
     protected void registerGoals() {
-        // No vanilla sting, hive, breeding or anger goals. A companion keeps its stinger.
+        // Vanilla Bee retains references to its pollination and hive goals, even when inactive.
+        super.registerGoals();
+        goalSelector.getAvailableGoals().stream().map(g -> g.getGoal()).toList()
+                .forEach(goalSelector::removeGoal);
+        targetSelector.getAvailableGoals().stream().map(g -> g.getGoal()).toList()
+                .forEach(targetSelector::removeGoal);
         goalSelector.addGoal(0, new CompanionGoal());
     }
 
