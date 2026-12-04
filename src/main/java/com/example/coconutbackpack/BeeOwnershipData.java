@@ -16,6 +16,23 @@ public final class BeeOwnershipData extends SavedData {
     private final Map<UUID, Set<UUID>> bees = new HashMap<>();
     private final Map<UUID, Map<UUID, CompoundTag>> stored = new HashMap<>();
     private final Set<UUID> recalled = new HashSet<>();
+    private final Map<UUID, Integer> mythicMisses = new HashMap<>();
+
+    public int mythicMisses(UUID owner) { return mythicMisses.getOrDefault(owner, 0); }
+
+    // 0.1% for the first 50 rolls; after 50 misses add 0.5 percentage points per miss.
+    // The 250th roll is guaranteed if no Mythic appeared earlier.
+    public int mythicChance(UUID owner) {
+        int misses = mythicMisses(owner);
+        if (misses >= 249) return 10000;
+        return Math.min(10000, 10 + Math.max(0, misses - 49) * 50);
+    }
+
+    public void recordJelly(UUID owner, boolean mythic) {
+        if (mythic) mythicMisses.remove(owner);
+        else mythicMisses.put(owner, Math.min(249, mythicMisses(owner) + 1));
+        setDirty();
+    }
 
     public static BeeOwnershipData get(ServerLevel level) {
         return level.getServer().overworld().getDataStorage().computeIfAbsent(
@@ -42,6 +59,11 @@ public final class BeeOwnershipData extends SavedData {
         for (int i=0; i<modes.size(); i++) {
             CompoundTag e = modes.getCompound(i);
             if (e.hasUUID("Owner")) result.recalled.add(e.getUUID("Owner"));
+        }
+        ListTag pity = tag.getList("MythicPity", Tag.TAG_COMPOUND);
+        for (int i=0; i<pity.size(); i++) {
+            CompoundTag e = pity.getCompound(i);
+            if (e.hasUUID("Owner")) result.mythicMisses.put(e.getUUID("Owner"), Math.max(0, Math.min(249, e.getInt("Misses"))));
         }
         return result;
     }
@@ -71,6 +93,14 @@ public final class BeeOwnershipData extends SavedData {
             modes.add(e);
         });
         tag.put("Recalled", modes);
+        ListTag pity = new ListTag();
+        mythicMisses.forEach((owner, misses) -> {
+            CompoundTag e = new CompoundTag();
+            e.putUUID("Owner", owner);
+            e.putInt("Misses", misses);
+            pity.add(e);
+        });
+        tag.put("MythicPity", pity);
         return tag;
     }
 

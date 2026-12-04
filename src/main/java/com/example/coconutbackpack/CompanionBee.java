@@ -109,16 +109,48 @@ public final class CompanionBee extends Bee {
                 .withStyle(gifted() ? net.minecraft.ChatFormatting.GOLD : net.minecraft.ChatFormatting.WHITE));
     }
 
-    public void reroll() {
+    public boolean reroll(int mythicBasisPoints) {
         entityData.set(GIFTED, false);
         abilityWait = 0;
-        int n = getRandom().nextInt(10000);
-        if (n < 7000) setKind(Kind.BRAVE);
-        else if (n < 9500) setKind(getRandom().nextBoolean() ? Kind.RAGE : Kind.FIRE);
-        else if (n < 9990) setKind(getRandom().nextBoolean() ? Kind.MUSIC : Kind.DEMON);
-        else if (n < 9994) setKind(Kind.DIGITAL);
-        else if (n < 9997) setKind(Kind.PRECISE);
-        else setKind(Kind.SPICY);
+        boolean mythic = getRandom().nextInt(10000) < mythicBasisPoints;
+        if (mythic) {
+            int n = getRandom().nextInt(10);
+            if (n < 4) setKind(Kind.DIGITAL);
+            else if (n < 7) setKind(Kind.PRECISE);
+            else setKind(Kind.SPICY);
+        } else {
+            int n = getRandom().nextInt(9990);
+            if (n < 7000) setKind(Kind.BRAVE);
+            else if (n < 9500) setKind(getRandom().nextBoolean() ? Kind.RAGE : Kind.FIRE);
+            else setKind(getRandom().nextBoolean() ? Kind.MUSIC : Kind.DEMON);
+        }
+        return mythic;
+    }
+
+    private boolean holdStill() {
+        ServerPlayer p = owner();
+        return p != null && p.level() == level() && p.isAlive() && p.isShiftKeyDown()
+                && distanceToSqr(p) <= 144
+                && (p.getMainHandItem().is(CoconutBackpackMod.ROYAL_JELLY.get())
+                || p.getOffhandItem().is(CoconutBackpackMod.ROYAL_JELLY.get()));
+    }
+
+    @Override public void tick() {
+        if (!level().isClientSide && holdStill()) {
+            getNavigation().stop();
+            getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
+            setDeltaMovement(Vec3.ZERO);
+        }
+        super.tick();
+        if (!level().isClientSide && holdStill()) setDeltaMovement(Vec3.ZERO);
+    }
+
+    @Override public void travel(Vec3 movement) {
+        if (!level().isClientSide && holdStill()) {
+            setDeltaMovement(Vec3.ZERO);
+            return;
+        }
+        super.travel(movement);
     }
 
     @Override
@@ -159,6 +191,11 @@ public final class CompanionBee extends Bee {
         @Override public void tick() {
             ServerPlayer p = owner();
             if (p == null) return;
+            if (holdStill()) {
+                getNavigation().stop();
+                setDeltaMovement(Vec3.ZERO);
+                return;
+            }
             if (attackWait > 0) attackWait--;
             if (abilityWait > 0) abilityWait--;
             if (distanceToSqr(p) > 24 * 24) {

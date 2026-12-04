@@ -110,10 +110,15 @@ public final class BeeCompanionEvents {
                 return;
             }
             if (!jelly) return;
-            pet.reroll();
+            BeeOwnershipData pity = BeeOwnershipData.get(level);
+            boolean mythic = pet.reroll(pity.mythicChance(p.getUUID()));
+            pity.recordJelly(p.getUUID(), mythic);
             playHatchSound(p, pet.kind());
             if (!p.getAbilities().instabuild) stack.shrink(1);
-            p.displayClientMessage(Component.literal("Royal Jelly: " + pet.kind().label), true);
+            p.displayClientMessage(Component.literal("Royal Jelly: " + pet.kind().label
+                    + (mythic ? " | Mythic pity reset!" : String.format(java.util.Locale.ROOT,
+                    " | Next Mythic: %.2f%% (%d misses)", pity.mythicChance(p.getUUID()) / 100.0,
+                    pity.mythicMisses(p.getUUID())))), true);
             level.sendParticles(ParticleTypes.HAPPY_VILLAGER, pet.getX(), pet.getY()+0.5, pet.getZ(), 12, 0.3,0.3,0.3,0);
         } else if (honeycomb) {
             BeeOwnershipData ownership = BeeOwnershipData.get(level);
