@@ -114,6 +114,18 @@ public final class CompanionBee extends Bee {
 
     @Override public boolean isPushable() { return false; }
     @Override public void push(Entity other) { }
+    @Override public boolean canBeCollidedWith(){return false;}
+    @Override public boolean canCollideWith(Entity other){return false;}
+    @Override protected void pushEntities(){ }
+    private static final UUID POP_FLIGHT=UUID.fromString("62a451c0-3012-47a2-8b2e-c75ae0f88112");
+    private void updateFlight(){
+        var attr=getAttribute(Attributes.FLYING_SPEED);
+        if(attr==null)return;
+        ServerPlayer p=owner();
+        boolean boosted=p!=null&&p.level()==level()&&kind.blue()&&BlueGearEvents.blueSpeed(p);
+        if(boosted){if(attr.getModifier(POP_FLIGHT)==null)attr.addTransientModifier(new net.minecraft.world.entity.ai.attributes.AttributeModifier(POP_FLIGHT,"Pop Star blue bee flight",.50,net.minecraft.world.entity.ai.attributes.AttributeModifier.Operation.MULTIPLY_TOTAL));}
+        else if(attr.getModifier(POP_FLIGHT)!=null)attr.removeModifier(POP_FLIGHT);
+    }
 
     @Override
     protected void registerGoals() {
@@ -146,7 +158,9 @@ public final class CompanionBee extends Bee {
     private void setKind(Kind next) {
         kind = next;
         entityData.set(KIND_ID, next.ordinal());
-        getAttribute(Attributes.MAX_HEALTH).setBaseValue(next.health);
+        getAttribute(Attributes.MAX_HEALTH).setBaseValue(next.health*2.0);
+        var armor=getAttribute(Attributes.ARMOR);if(armor!=null)armor.setBaseValue(6.0);
+        var toughness=getAttribute(Attributes.ARMOR_TOUGHNESS);if(toughness!=null)toughness.setBaseValue(2.0);
         getAttribute(Attributes.ATTACK_DAMAGE).setBaseValue(next.damage);
         setHealth(getMaxHealth());
         updateName();
@@ -201,6 +215,7 @@ public final class CompanionBee extends Bee {
     }
 
     @Override public void tick() {
+        if(!level().isClientSide)updateFlight();
         if (!level().isClientSide && holdStill()) {
             getNavigation().stop();
             getMoveControl().setWantedPosition(getX(), getY(), getZ(), 0);
@@ -233,11 +248,12 @@ public final class CompanionBee extends Bee {
         super.readAdditionalSaveData(tag);
         if (tag.hasUUID("CompanionOwner")) ownerId = tag.getUUID("CompanionOwner");
         float oldHealth = getHealth();
+        float oldMax = Math.max(1,getMaxHealth());
         try { setKind(Kind.valueOf(tag.getString("CompanionKind"))); }
         catch (IllegalArgumentException ex) { setKind(Kind.BASIC); }
         entityData.set(GIFTED, tag.getBoolean("CompanionGifted"));
         updateName();
-        setHealth(Math.min(oldHealth, getMaxHealth()));
+        setHealth(Math.min(oldHealth/oldMax*getMaxHealth(), getMaxHealth()));
         attackWait = tag.getInt("CompanionAttackWait");
         abilityWait = tag.getInt("CompanionAbilityWait");
         setPersistenceRequired();

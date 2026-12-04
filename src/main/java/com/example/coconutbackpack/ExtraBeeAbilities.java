@@ -159,7 +159,7 @@ public final class ExtraBeeAbilities {
         if(groupActive(p,CompanionBee.Kind.COMMANDER,CompanionBee.Kind.DEMO,CompanionBee.Kind.PHOTON))bonus+=.20F;
         bonus+=.05F*groupGifted(g,CompanionBee.Kind.COMMANDER,CompanionBee.Kind.DEMO,CompanionBee.Kind.PHOTON);
         bonus+=.03F*groupGifted(g,CompanionBee.Kind.COOL,CompanionBee.Kind.COBALT);
-        return Math.round(bonus*100)+CoconutBeltEvents.miningPercent(p);
+        return Math.round(bonus*100)+CoconutBeltEvents.miningPercent(p)+BlueGearEvents.miningPercent(p);
     }
     @SubscribeEvent public static void mining(PlayerEvent.BreakSpeed e){
         if(e.getEntity() instanceof ServerPlayer p) e.setNewSpeed(e.getNewSpeed()*(1+miningPercent(p)/100F));

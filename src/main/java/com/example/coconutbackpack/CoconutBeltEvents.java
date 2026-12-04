@@ -21,6 +21,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid=CoconutBackpackMod.MODID)
 public final class CoconutBeltEvents {
+    static final int COMBO_PERCENT=25, COMBO_DURATION=600;
     private static final String COUNT="CoconutBeltCount", END="CoconutBeltEnd", READY="CoconutBeltReady", COMBO="CoconutBeltCombo";
     private static final Map<UUID,Catch> CATCHES=new HashMap<>();
     private record Catch(ResourceKey<Level> dimension, Vec3 point,long land,int caught){}
@@ -34,7 +35,7 @@ public final class CoconutBeltEvents {
         if(c!=null&&wears(p))return -1-c.caught();
         return active(p)>0?p.getPersistentData().getInt(COMBO):0;
     }
-    static int miningPercent(ServerPlayer p){return wears(p)?5+Math.max(0,combo(p))*5:0;}
+    static int miningPercent(ServerPlayer p){return wears(p)?5+Math.max(0,combo(p))*COMBO_PERCENT:0;}
     private static Vec3 point(ServerPlayer p){
         var level=p.serverLevel();
         double angle=p.getRandom().nextDouble()*Math.PI*2;
@@ -63,11 +64,11 @@ public final class CoconutBeltEvents {
     }
     private static void finish(ServerPlayer p,int caught){
         CATCHES.remove(p.getUUID());
-        long end=now(p)+(caught>0?400:0);
+        long end=now(p)+(caught>0?COMBO_DURATION:0);
         p.getPersistentData().putLong(END,end);
         p.getPersistentData().putLong(READY,end+1200);
         p.getPersistentData().putInt(COMBO,caught);
-        p.displayClientMessage(Component.literal(caught>0?"Coconut Combo x"+caught+"! +"+(caught*5)+"% mining and colorless bee damage for 20s":"Coconut Combo missed!"),true);
+        p.displayClientMessage(Component.literal(caught>0?"Coconut Combo x"+caught+"! +"+(caught*COMBO_PERCENT)+"% mining and colorless bee damage for 30s":"Coconut Combo missed!"),true);
         p.playNotifySound(SoundEvents.NOTE_BLOCK_CHIME.value(),SoundSource.PLAYERS,0.7F,caught>0?1.5F:0.7F);
     }
     private static void visual(ServerLevel level, Catch c,long t){
@@ -108,7 +109,7 @@ public final class CoconutBeltEvents {
     @SubscribeEvent public static void damage(LivingDamageEvent event){
         if(event.getEntity().level().isClientSide||event.getAmount()<=0)return;
         if(event.getSource().getEntity() instanceof CompanionBee bee && bee.kind().color()==CompanionBee.Kind.Color.COLORLESS && BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p&&active(p)>0)
-            event.setAmount(event.getAmount()*(1+0.05F*Math.max(0,combo(p))));
+            event.setAmount(event.getAmount()*(1+(COMBO_PERCENT/100F)*Math.max(0,combo(p))));
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
         if(e.getEntity() instanceof ServerPlayer p&&CATCHES.containsKey(p.getUUID()))finish(p,0);

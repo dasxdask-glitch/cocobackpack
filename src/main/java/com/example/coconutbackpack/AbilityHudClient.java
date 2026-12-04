@@ -90,7 +90,7 @@ public final class AbilityHudClient {
         }
         if(tide){draw(g,mc.font,right,y,"Tide Popper",status.tideCooldown()>0?"Cooldown: "+seconds(status.tideCooldown()):"Ready",0x55A9FF);y+=30;}
         if(belt){
-            String detail=status.beltActive()>0 ? "Combo: "+seconds(status.beltActive())+" +"+(status.beltCombo()*5)+"%" : status.beltCombo()<0 ? "Catch: "+(-status.beltCombo()-1)+"/3" : status.beltCooldown()>0 ? "Cooldown: "+seconds(status.beltCooldown()) : "Tokens: "+status.beltCount()+"/6";
+            String detail=status.beltActive()>0 ? "Combo: "+seconds(status.beltActive())+" +"+(status.beltCombo()*CoconutBeltEvents.COMBO_PERCENT)+"%" : status.beltCombo()<0 ? "Catch: "+(-status.beltCombo()-1)+"/3" : status.beltCooldown()>0 ? "Cooldown: "+seconds(status.beltCooldown()) : "Tokens: "+status.beltCount()+"/6";
             draw(g,mc.font,right,y,"Coconut Belt",detail,0xC5A36C);
         }
     }

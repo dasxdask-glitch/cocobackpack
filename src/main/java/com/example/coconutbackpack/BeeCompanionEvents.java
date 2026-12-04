@@ -22,7 +22,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid=CoconutBackpackMod.MODID)
 public final class BeeCompanionEvents {
-    private static final int MAX_BEES = 5;
+    private static final int MAX_BEES = 15;
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onJoin(EntityJoinLevelEvent event) {
@@ -152,7 +152,7 @@ public final class BeeCompanionEvents {
                 return;
             }
             if (ownership.count(p.getUUID()) >= MAX_BEES) {
-                p.displayClientMessage(Component.literal("Your bee limit is full (5/5)."), true);
+                p.displayClientMessage(Component.literal("Your bee limit is full (15/15)."), true);
                 return;
             }
             CompanionBee pet = CoconutBackpackMod.COMPANION_BEE.get().create(level);
@@ -164,7 +164,7 @@ public final class BeeCompanionEvents {
             bee.discard();
             playHatchSound(p, pet.kind());
             if (!p.getAbilities().instabuild) stack.shrink(1);
-            p.displayClientMessage(Component.literal("You tamed a Basic Bee! (" + ownership.count(p.getUUID()) + "/5)"), true);
+            p.displayClientMessage(Component.literal("You tamed a Basic Bee! (" + ownership.count(p.getUUID()) + "/15)"), true);
             level.sendParticles(ParticleTypes.HEART, pet.getX(), pet.getY()+0.5, pet.getZ(), 3, 0.3,0.3,0.3,0);
         } else p.displayClientMessage(Component.literal("Tame this bee with honeycomb first."), true);
     }

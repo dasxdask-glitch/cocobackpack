@@ -11,11 +11,12 @@ import net.minecraft.world.item.*;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 public final class TidePopperItem extends SwordItem {
+    public static final int SURGE_COOLDOWN=140;
     public TidePopperItem(Properties properties) { super(Tiers.DIAMOND,1,-2.6F,properties); }
     @Override public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack=player.getItemInHand(hand);
         if(player.getCooldowns().isOnCooldown(this)) return InteractionResultHolder.fail(stack);
-        if(player instanceof ServerPlayer p) { BlueGearEvents.wave(p); p.getCooldowns().addCooldown(this,300); }
+        if(player instanceof ServerPlayer p) { BlueGearEvents.wave(p); p.getCooldowns().addCooldown(this,SURGE_COOLDOWN); }
         return InteractionResultHolder.sidedSuccess(stack,level.isClientSide);
     }
     @Override public InteractionResult useOn(UseOnContext context) {
@@ -25,7 +26,7 @@ public final class TidePopperItem extends SwordItem {
     @Override public void appendHoverText(ItemStack stack, Level level, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack,level,tooltip,flag);
         tooltip.add(Component.literal("+50% melee damage to slowed targets").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.literal("Right-click: Tide Surge (5 blocks, Slowness I 3s)").withStyle(ChatFormatting.AQUA));
-        tooltip.add(Component.literal("Cooldown: 15s; creates a bubble").withStyle(ChatFormatting.GRAY));
+        tooltip.add(Component.literal("Right-click: Tide Surge (1.5 damage, 5 blocks, Slowness I 3s)").withStyle(ChatFormatting.AQUA));
+        tooltip.add(Component.literal("Cooldown: 7s; creates a bubble").withStyle(ChatFormatting.GRAY));
     }
 }

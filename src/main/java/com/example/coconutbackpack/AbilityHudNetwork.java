@@ -79,6 +79,6 @@ public final class AbilityHudNetwork {
                 DemonMaskEvents.cooldown(player), DemonMaskEvents.active(player),
                 DemonMaskEvents.hits(player), remaining,
                 ScorchingStarEvents.active(player), ScorchingStarEvents.cooldown(player),
-                ScorchingStarEvents.hits(player), ScorchingStarEvents.burning(player), ExtraBeeAbilities.miningPercent(player), BlueGearEvents.popCount(player), BlueGearEvents.popActive(player), BlueGearEvents.popCooldown(player), Math.round(player.getCooldowns().getCooldownPercent(CoconutBackpackMod.TIDE_POPPER.get(),0)*300), CoconutBeltEvents.count(player), CoconutBeltEvents.combo(player), CoconutBeltEvents.active(player), CoconutBeltEvents.cooldown(player), DiamondDrain.count(player), DiamondDrain.cooldown(player)));
+                ScorchingStarEvents.hits(player), ScorchingStarEvents.burning(player), ExtraBeeAbilities.miningPercent(player), BlueGearEvents.popCount(player), BlueGearEvents.popActive(player), BlueGearEvents.popCooldown(player), Math.round(player.getCooldowns().getCooldownPercent(CoconutBackpackMod.TIDE_POPPER.get(),0)*TidePopperItem.SURGE_COOLDOWN), CoconutBeltEvents.count(player), CoconutBeltEvents.combo(player), CoconutBeltEvents.active(player), CoconutBeltEvents.cooldown(player), DiamondDrain.count(player), DiamondDrain.cooldown(player)));
     }
 }

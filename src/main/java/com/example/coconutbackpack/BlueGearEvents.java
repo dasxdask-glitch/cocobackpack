@@ -28,6 +28,8 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid=CoconutBackpackMod.MODID)
 public final class BlueGearEvents {
+    static final int POP_DURATION=400;
+    private static final UUID POP_SPEED=UUID.fromString("62a451c0-3012-47a2-8b2e-c75ae0f88111");
     private static final String COUNT="BluePopCount", END="BluePopEnd", READY="BluePopReady";
     private static final Map<UUID,Bubble> BUBBLES=new HashMap<>();
     private static final Map<UUID,Long> BOOT_READY=new HashMap<>(), LUCK_END=new HashMap<>();
@@ -38,7 +40,15 @@ public final class BlueGearEvents {
     private record Bubble(ResourceKey<Level> dimension, Vec3 point, long born, long expires) {}
     private static long now(ServerPlayer p){return p.getServer().overworld().getGameTime();}
     private static boolean mask(ServerPlayer p){return p.getItemBySlot(EquipmentSlot.HEAD).is(CoconutBackpackMod.DIAMOND_MASK.get());}
-    private static boolean star(ServerPlayer p){return mask(p)&&p.getPersistentData().getLong(END)>now(p);}
+    private static boolean star(ServerPlayer p){return p.isAlive()&&mask(p)&&p.getPersistentData().getLong(END)>now(p);}
+    static int miningPercent(ServerPlayer p){return star(p)?50:0;}
+    static boolean blueSpeed(ServerPlayer p){return star(p);}
+    private static void updatePopSpeed(ServerPlayer p,boolean enabled){
+        var attr=p.getAttribute(Attributes.MOVEMENT_SPEED);
+        if(attr==null)return;
+        if(enabled){if(attr.getModifier(POP_SPEED)==null)attr.addTransientModifier(new AttributeModifier(POP_SPEED,"Pop Star speed",.50,AttributeModifier.Operation.MULTIPLY_TOTAL));}
+        else if(attr.getModifier(POP_SPEED)!=null)attr.removeModifier(POP_SPEED);
+    }
     private static void ring(ServerLevel level, Vec3 v,double radius){
         var dust=new DustParticleOptions(new Vector3f(0.25F,0.75F,1F),1.8F);
         for(int i=0;i<12;i++){double a=i*Math.PI/6;level.sendParticles(dust,v.x+radius*Math.cos(a),v.y+0.55,v.z+radius*Math.sin(a),1,0,0,0,0);}
@@ -128,9 +138,9 @@ public final class BlueGearEvents {
         int n=Math.min(10,tag.getInt(COUNT)+amount);
         tag.putInt(COUNT,n);
         if(n==10){
-            tag.putInt(COUNT,0);tag.putLong(END,t+300);tag.putLong(READY,t+1500);
+            tag.putInt(COUNT,0);tag.putLong(END,t+POP_DURATION);tag.putLong(READY,t+POP_DURATION+1200);
             p.playNotifySound(SoundEvents.PLAYER_LEVELUP,SoundSource.PLAYERS,0.8F,1.4F);
-            p.displayClientMessage(Component.literal("Diamond Mask: Pop Star! (15s)"),true);
+            p.displayClientMessage(Component.literal("Diamond Mask: Pop Star! (20s)"),true);
         }else p.displayClientMessage(Component.literal("Diamond Mask: Pop Star "+n+"/10 bubbles"),true);
     }
     private static void luck(ServerPlayer p,boolean on){
@@ -184,7 +194,7 @@ public final class BlueGearEvents {
         for(LivingEntity e:level.getEntitiesOfClass(LivingEntity.class,p.getBoundingBox().inflate(5),e->e instanceof Enemy&&e.isAlive()&&!p.isAlliedTo(e))){
             Vec3 offset=e.position().subtract(p.position());
             if(offset.lengthSqr()>25||offset.lengthSqr()<0.01||offset.normalize().dot(direction)<0.6||!p.hasLineOfSight(e))continue;
-            e.hurt(p.damageSources().playerAttack(p),2F);
+            e.hurt(p.damageSources().playerAttack(p),1.5F);
             e.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN,60,0));
         }
         bubble(p,p.position().add(direction.scale(1.5)));
@@ -194,7 +204,7 @@ public final class BlueGearEvents {
     @SubscribeEvent public static void tick(TickEvent.PlayerTickEvent event){
         if(event.phase!=TickEvent.Phase.END||!(event.player instanceof ServerPlayer p))return;
         UUID id=p.getUUID();long t=now(p);
-        if(!p.isAlive()){BUBBLES.remove(id);LAST.remove(id);WAVES.remove(id);recall(p);return;}
+        if(!p.isAlive()){updatePopSpeed(p,false);p.getPersistentData().putLong(END,0);BUBBLES.remove(id);LAST.remove(id);WAVES.remove(id);recall(p);return;}
         Wave wave=WAVES.get(id);
         if(wave!=null){
             long age=t-wave.start();
@@ -213,7 +223,8 @@ public final class BlueGearEvents {
         if(mask(p)&&p.isUnderWater())p.setAirSupply(p.getMaxAirSupply());
         DiamondDrain.tick(p);
         if(!mask(p)){p.getPersistentData().putInt(COUNT,0);p.getPersistentData().putLong(END,0);}
-        if(star(p)){int elapsed=300-popActive(p);popMusic(p,elapsed);if(elapsed%5==1)popStar(p,t,elapsed);if(t%20==0)slow(p,3,30,0);}
+        updatePopSpeed(p,star(p));
+        if(star(p)){int elapsed=POP_DURATION-popActive(p);popMusic(p,elapsed);if(elapsed%5==1)popStar(p,t,elapsed);if(t%20==0)slow(p,3,30,0);}
         Vec3 prior=LAST.put(id,p.position());
         if(p.getItemBySlot(EquipmentSlot.FEET).is(CoconutBackpackMod.BUBBLE_BOOTS.get())&&prior!=null
                 &&prior.distanceToSqr(p.position())>0.005&&t>=BOOT_READY.getOrDefault(id,0L)){
@@ -233,16 +244,16 @@ public final class BlueGearEvents {
         if(attacker instanceof ServerPlayer p){
             float mult=1;
             if(e.getEntity().hasEffect(MobEffects.MOVEMENT_SLOWDOWN)){
-                if(star(p))mult*=1.15F;
+                if(star(p))mult*=1.05F;
                 if(e.getSource().getDirectEntity()==p&&p.getMainHandItem().is(CoconutBackpackMod.TIDE_POPPER.get()))mult*=1.5F;
             }
             e.setAmount(e.getAmount()*mult);
         }else if(attacker instanceof CompanionBee bee&&bee.kind().blue()&&BeeCompanionEvents.ownerOf(bee) instanceof ServerPlayer p&&mask(p)){
-            e.setAmount(e.getAmount()*1.15F*(star(p)?1.2F:1F));
+            e.setAmount(e.getAmount()*1.15F*(star(p)?1.10F:1F));
         }
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e){
         UUID id=e.getEntity().getUUID();BUBBLES.remove(id);BOOT_READY.remove(id);LAST.remove(id);WAVES.remove(id);
-        if(e.getEntity() instanceof ServerPlayer p)recall(p);
+        if(e.getEntity() instanceof ServerPlayer p){recall(p);updatePopSpeed(p,false);}
     }
 }
