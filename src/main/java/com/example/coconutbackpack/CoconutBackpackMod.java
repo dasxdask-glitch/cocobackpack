@@ -31,6 +31,9 @@ public class CoconutBackpackMod {
     public static final RegistryObject<EntityType<CompanionBee>> COMPANION_BEE = ENTITIES.register("companion_bee",
             () -> EntityType.Builder.<CompanionBee>of(CompanionBee::new, MobCategory.CREATURE)
                     .sized(0.7F, 0.6F).clientTrackingRange(8).build(MODID + ":companion_bee"));
+    public static final RegistryObject<Item> GUIDEBOOK = ITEMS.register("guidebook",
+            () -> new GuidebookItem(new Item.Properties().stacksTo(1)));
+
     public static final RegistryObject<Item> ROYAL_JELLY = ITEMS.register("royal_jelly",
             () -> new Item(new Item.Properties()));
 
@@ -138,6 +141,7 @@ public class CoconutBackpackMod {
     }
 
     private void addCreative(BuildCreativeModeTabContentsEvent event) {
+        if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(GUIDEBOOK);
         if (event.getTabKey() == CreativeModeTabs.INGREDIENTS) event.accept(ROYAL_JELLY);
         if (event.getTabKey() == CreativeModeTabs.COMBAT) {
             event.accept(COCONUT_BACKPACK);
